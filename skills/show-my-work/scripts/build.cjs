@@ -1,7 +1,7 @@
 // Compiler for the work CLI
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert');
 const crypto = require('node:crypto');
-module.exports=function compile(workdir,only){
+module.exports=function compile(workdir,only,privateView=false,validateLog=false){
 const root=fs.realpathSync(workdir);
 const join=path.join, ext=f=>path.extname(f).slice(1).toLowerCase();
 const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -177,6 +177,11 @@ for(const entry of ls(root).filter(e=>e.isDirectory())){
  }
  if(project.start)assert(nodes.has(project.start),'Unknown start '+project.start);
  for(const note of [...project.board.discussions,...project.board.decisions])for(const id of note.nodes||[])assert(nodes.has(id),'Bad Board link '+id);
+ delete project.timeline;
+ if(privateView||validateLog){
+  const rows=require('./trail.cjs')(d);
+  if(privateView&&only)project.timeline=rows
+ }
  projects.push(project);
  console.log(entry.name,nodes.size,'nodes',project.nodes.reduce((s,n)=>s+n.views.length,0)+project.views.length,'views')
 }

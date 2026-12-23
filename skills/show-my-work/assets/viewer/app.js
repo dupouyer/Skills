@@ -21,7 +21,7 @@ const clip=(i,m)=>Math.min(m-1,Math.max(0,parseInt(i)||0)),lookup=(pr,id)=>pr.no
 const counts=P.map(p=>p.nodes.length),slot='show-my-work:'+location.pathname+':'+P.map(p=>p.id).join('|');
 const appSource=document.currentScript.textContent,styles=document.querySelector('style').textContent;
 function exportWork(){
- const pr={...p,nodes:p.nodes.slice(0,counts[pi])},blobs={},raw=JSON.stringify(pr);
+ const pr={...p,timeline:undefined,nodes:p.nodes.slice(0,counts[pi])},blobs={},raw=JSON.stringify(pr);
  for(const [key,data] of Object.entries(DATA.blobs))if(raw.includes('"key":"'+key+'"'))blobs[key]=data;
  const contents=JSON.stringify({defaults:DATA.defaults,projects:[pr],blobs,single:true}).replace(/</g,'\\u003c');
  const html='<!doctype html><!--FIELDWORK-GENERATED--><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fieldwork · 工作空间</title><style>'+styles+'</style></head><body><header id="top"></header><main id="screen"></main><dialog id="dialog"></dialog><div role="status" id="toast"></div><script>const DATA='+contents+';<\/script><script>'+appSource+'<\/script></body></html>';
@@ -38,7 +38,7 @@ draftList.forEach(adopt);
 let p,n,pi,views=[],tab='preview',view,indexes={},chosen={},gmode='near',depth=1,focus=false,left=true,right=true,saveTimer,filter='all';
 function notify(s){$('toast').textContent=s;clearTimeout(saveTimer);saveTimer=setTimeout(()=>$('toast').textContent='',3500)}
 function top(){
- $('top').innerHTML=`<button class="logo" data-act="home"><svg viewBox="0 0 30 30" fill="none"><path d="M2 9L15 2 28 9 15 16Z" fill="#c3f28c"/><path d="M2 15l13 7 13-7M2 21l13 7 13-7" stroke="#c3f28c" stroke-width="2.4"/></svg>Fieldwork</button><div class="crumb">/　<button data-act="home">${esc(DATA.defaults.workspace||'工作空间')}</button>${p?'<span class="sep2">/</span><strong>'+esc(p.title)+'</strong>':''}</div><div class="grow"></div>${n?'<button class="btn boardBtn" data-brief="'+cur()+'">需求文档</button>':''}${p&&!DATA.single?btn('全部 Work','home','home'):''}<button class="btn" data-act="search" title="搜索节点 /">${ico('search')}<span>搜索节点</span><kbd>/</kbd></button>${btn('目录约定','info','guide')}`
+ $('top').innerHTML=`<button class="logo" data-act="home"><svg viewBox="0 0 30 30" fill="none"><path d="M2 9L15 2 28 9 15 16Z" fill="#c3f28c"/><path d="M2 15l13 7 13-7M2 21l13 7 13-7" stroke="#c3f28c" stroke-width="2.4"/></svg>Fieldwork</button><div class="crumb">/　<button data-act="home">${esc(DATA.defaults.workspace||'工作空间')}</button>${p?'<span class="sep2">/</span><strong>'+esc(p.title)+'</strong>':''}</div><div class="grow"></div>${p?.timeline?'<button class="btn" data-act="timeline">决策时间线 · 私密</button>':''}${n?'<button class="btn boardBtn" data-brief="'+cur()+'">需求文档</button>':''}${p&&!DATA.single?btn('全部 Work','home','home'):''}<button class="btn" data-act="search" title="搜索节点 /">${ico('search')}<span>搜索节点</span><kbd>/</kbd></button>${btn('目录约定','info','guide')}`
 }
 
 let selectedBrief,compareTo,criteriaFilter='',pinned={},lastNodes={},boardMode=false;
@@ -144,6 +144,12 @@ function evidence(){
  const v=ver(selectedBrief),linked=p.nodes.filter(x=>x.brief===v.id),matches=linked.filter(x=>!criteriaFilter||x.criteria?.includes(criteriaFilter));
  popup('关联节点 · '+v.id,(criteriaFilter?'<p>'+esc(v.rules[criteriaFilter])+'</p><button class="inline" data-rule="">查看本版全部节点</button>':'<p class="muted">这些节点采用了这版需求，验证结果请查看各节点记录。</p>')+
  '<div class="links">'+(matches.map(miniNode).join('')||'<p>尚无关联节点。</p>')+'</div>')
+}
+function timeline(){
+ const items=p.timeline.map(({cells:[ts,phase,decision,why,evidence,result],nodes},i)=>
+  '<section class="log"><small>#'+(i+1)+' · '+esc(ts)+' · '+esc(phase)+'</small><h3>'+esc(decision)+'</h3><p>依据　'+esc(why)+'</p><p>结果　'+esc(result)+'</p><p>证据　'+esc(evidence)+'</p>'+
+  nodes.map(id=>'<button class="inline" data-node="'+esc(id)+'">'+esc(id+' · '+lookup(p,id).title)+' ↗</button>').join(' ')+'</section>');
+ popup('决策时间线 · 仅供本地复核','<div class="records" style="overflow-wrap:anywhere">'+(items.join('')||'尚无记录')+'</div>')
 }
 function records(){
  const B=p.board;
@@ -390,7 +396,7 @@ function save(){
  let doc=md?text(md):'---\n'+['id','title','parents','status','next','commit'].filter(k=>n[k]!=null).map(k=>k+': '+JSON.stringify(n[k])).join('\n')+'\n---\n'+n.body+'\n'+(n.session?'\n## 续接参数\n\n'+JSON.stringify(n.session,null,2)+'\n':'');
  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([doc],{type:'text/markdown;charset=utf-8'}));link.download=n.id+'-index.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
-const actions={trial,rawText,exportWork,records,historyPanel,compareBrief,
+const actions={timeline,trial,rawText,exportWork,records,historyPanel,compareBrief,
  home(){location.hash='';home();window.scrollTo(0,0)},guide,search,save,new:fork,close(){$('dialog').close()},
  left(){left=!left;focus=false;layout()},right(){right=!right;focus=false;layout()},focus(){focus=!focus;layout()},
  swap(){const s=chosen[indexes[tab]];[s.l,s.r]=[s.r,s.l];render()},

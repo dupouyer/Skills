@@ -1,3 +1,3 @@
 interface:
   display_name: "Show My Work"
-  short_description: "用普通 Markdown 和可浏览的证据记录研究、迭代与调试过程"
+  short_description: "只读复核决定，或用时间线和节点图记录可续接的工作"

@@ -47,6 +47,15 @@ function init(kind,slug,title){
 }
 const V=require('./history.cjs');
 function run(){
+ if(['log','timeline','preview'].includes(cmd)){
+  const dir=work(a),trail=require('./trail.cjs');
+  assert(fs.lstatSync(j(dir,'.work')).isDirectory(),'Invalid .work directory');
+  if(cmd==='log')return V.locked(dir,()=>{
+   const rows=trail(dir,[b,...rest]);console.log('LOG #'+rows.length)
+  });
+  if(cmd==='timeline')return trail(dir).forEach(({cells},i)=>console.log('#'+(i+1),cells.join('\t')));
+  return emit(j(dir,'.work','private.html'),compile(root,a,true).html)
+ }
  if(cmd==='root')return console.log(root);
  if(cmd==='init')return init(a,b,rest.join(' '));
  if(cmd==='list')return console.log(list().join('\n'));
@@ -74,7 +83,7 @@ function run(){
   })
  }
 
- if(cmd==='check'){compile(root);console.log('PASS');return}
+ if(cmd==='check'){compile(root,null,false,true);console.log('PASS');return}
  if(cmd==='export'){
   const dir=work(a),html=compile(root,a).html;emit(b?path.resolve(b):j(dir,'index.html'),html);return
  }
@@ -83,6 +92,6 @@ function run(){
   const singles=all.projects.map(p=>[j(work(p.id),'index.html'),compile(root,p.id).html]);
   for(const [f,s] of singles)emit(f,s);emit(j(root,'index.html'),all.html);return
  }
- console.log('work root | init <research|feature|bugfix|general> <slug> [title] | list | status [id] | snapshot <id> [message] | node <work-id> <parent|-> <title> | check | build | export <work-id> [output.html]');if(cmd&&cmd!=='--help'&&cmd!=='help')process.exitCode=1
+ console.log('work timeline ID | log ID PHASE DECISION WHY EVIDENCE RESULT | preview ID | root | init <research|feature|bugfix|general> <slug> [title] | list | status [id] | snapshot <id> [message] | node <work-id> <parent|-> <title> | check | build | export <work-id> [output.html]');if(cmd&&cmd!=='--help'&&cmd!=='help')process.exitCode=1
 }
 try{run()}catch(e){console.error(e.message);process.exitCode=1}

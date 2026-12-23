@@ -4,7 +4,7 @@
 
 | Skill | 用途 |
 | --- | --- |
-| [show-my-work](skills/show-my-work/SKILL.md) | 记录可回看、对比与续接的研究、功能迭代和缺陷排查。带普通 Markdown 需求、版本快照、节点图和离线网页。 |
+| [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 用机制推导缩小搜索范围，需要判断技术因果、交互与优化收益时选取有效对照。 |
@@ -53,3 +53,11 @@ node manage.cjs update
 - 无需 npm 安装依赖。用 `node skills/show-my-work/scripts/verify.cjs` 在临时目录运行回归。
 - 扩充技能时在 `skills/<name>/SKILL.md` 声明同名技能，把其运行时资源放在对应子目录，便于单独分发。
 - 通过 Git 同步项目工作历史时请保留项目中的 `.work/`。离线 HTML 含原始文件，外发前检查内容。
+
+### 复核与记录
+
+- “用 $show-my-work 查这条反馈有没有生效，只读。”按原话、回复和验证结果给出证据，无需创建 Work。
+- “用 $show-my-work 继续这个试验。”先读已有决定，执行时用 log 追加过程，值得比较时再建节点。[命令及示例](skills/show-my-work/references/commands.md#决策时间线)
+- 本地 preview 包含私密时间线。普通构建和导出排除日志与私密预览，分享前仍需核对正文和附件。历史 Work 无需迁移。
+
+六列决策记录和追加纠偏参考 Lauren Tan 的 [show-me-your-work](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills/show-me-your-work)，见 [MIT 许可](skills/show-my-work/NOTICE.txt)。

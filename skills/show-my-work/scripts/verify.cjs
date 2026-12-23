@@ -34,6 +34,30 @@ try{
  run(['export',id,path.join(root,'only.html')]);
  const out=fs.readFileSync(path.join(root,'only.html'),'utf8');assert(!out.includes('独立工作测试'));
  assert.equal(out,fs.readFileSync(f('index.html'),'utf8'));
+ // A Work created before logging has no trail. Reading it must not migrate it.
+ const log=f('.work','decisions.tsv'),privatePage=f('.work','private.html');
+ const tree=()=>fs.readdirSync(dir,{recursive:true}).map(x=>[x,fs.statSync(f(x)).mtimeMs]);
+ const before=tree();assert.equal(run(['timeline',id]),'');assert.deepEqual(tree(),before);
+ assert(!fs.existsSync(log));
+ run(['log',id,'feedback','PRIVATE_MARK',' =a\tb\nc','note','收到']);
+ const first=fs.readFileSync(log,'utf8');
+ assert(first.includes("'=a b c"));assert.equal(first.trim().split('\n')[1].split('\t').length,6);
+ run(['log',id,'verify','x','y','node:99','z'],/Unknown log node/);
+ assert.equal(fs.readFileSync(log,'utf8'),first);
+ const saved=tree();assert.match(run(['timeline',id]),/#1 .*PRIVATE_MARK/);assert.deepEqual(tree(),saved);
+ run(['log',id,'start','继续检查','上次仅收到','session-b','待验证']);
+ run(['log',id,'correct','更正 #1','验证失败','node:02 report.md','未生效']);
+ assert(fs.readFileSync(log,'utf8').startsWith(first));
+ assert.match(run(['timeline',id]),/#3 .*更正 #1/);
+ run(['check']);run(['preview',id]);run(['build']);run(['export',id,path.join(root,'only.html')]);
+ const page=fs.readFileSync(privatePage,'utf8');
+ assert(page.includes('PRIVATE_MARK')&&!page.includes('独立工作测试'));
+ assert(page.includes('"nodes":["02"]'));
+ for(const file of [f('index.html'),path.join(root,'index.html'),path.join(root,'only.html')]){
+  assert(!fs.readFileSync(file,'utf8').includes('PRIVATE_MARK'))
+ }
+ assert.equal(fs.readFileSync(path.join(root,'only.html'),'utf8'),out);
+ console.log('PASS: legacy read-only, append, resume, correction, node links, private preview and export');
  const n=f('nodes','02','index.md'),doc=fs.readFileSync(n,'utf8');
  assert(!doc.includes('brief:'));fs.writeFileSync(n,doc.replace('["01"]','["03"]'));run(['check'],/Cycle/);fs.writeFileSync(n,doc);
  fs.writeFileSync(v1,b);run(['check'],/Snapshot changed/);

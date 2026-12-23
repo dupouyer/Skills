@@ -28,3 +28,20 @@ work export 001-grass grass.html
 创建节点时自动冻结最新需求。文本未变会复用上一版，忽略 UTF-8 BOM 与行尾格式变化。需要提前归档时执行 `work snapshot 001-grass "确认验收范围"`。status 显示版本、绑定和未归档改动。单独 build 不会推进版本。
 
 只读浏览无需运行脚本。网页中的试改局限于弹窗，续接草稿留在浏览器。正式记录用 node 创建，再复制草稿正文与证据。磁盘上的 .work 需要随项目保留。
+
+## 决策时间线
+
+`work timeline ID` 按追加顺序显示行号。没有日志的历史 Work 返回空结果，读取不创建文件。先读再续，移交时提供 Work ID、末行号、节点和未解决的问题。下例中 #1 是先前的反馈，02 是已有节点。
+
+```sh
+work timeline 001-grass
+work log 001-grass feedback "用户要求保留轮廓" "原话见评审第 3 条" "review.md#3" "已回复，未复测"
+work log 001-grass start "接续 #1" "新一轮复测" "review.md#3" "待核对节点 02"
+work log 001-grass verify "固定机位对比" "检查轮廓" "node:02 nodes/02/index.md" "通过"
+work log 001-grass correct "更正 #3" "复查发现机位移动" "node:02 camera.txt" "撤销通过结论，待重拍"
+work preview 001-grass
+```
+
+`work log ID phase decision why evidence result` 首次创建 `.work/decisions.tsv`。执行者传入阶段、决定或观察、原因、证据位置、结果各一个参数。证据可用空格隔开的 `node:ID` 关联本 Work 已登记节点。脚本持写锁追加，自动加 UTC 时间 ts，清理控制字符并给可能的表格公式加单引号。行号从首条数据算起。保留原行，另写更正。命令不会监控会话、判断是否生效或自动创建节点。
+
+`preview` 只生成所选 Work 的 `.work/private.html`，打开顶部“决策时间线”查看并跳转节点。追加后重新生成。普通 build、网页导出和命令行 export 不打包这两份私密文件。其他正文和素材仍随网页导出。只写允许保存的摘要，避免敏感原文、凭据和私人路径。同步目录、提交 Git 或发送文件前单独检查这两份文件，必要时在项目中忽略它们。只读复核只运行 timeline、status 等查询。
