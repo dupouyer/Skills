@@ -5,6 +5,19 @@
 | Skill | 用途 |
 | --- | --- |
 | [show-my-work](skills/show-my-work/SKILL.md) | 记录可回看、对比与续接的研究、功能迭代和缺陷排查。带普通 Markdown 需求、版本快照、节点图和离线网页。 |
+| [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
+| [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
+| [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 用机制推导缩小搜索范围，需要判断技术因果、交互与优化收益时选取有效对照。 |
+
+## 如何积累经验
+
+从「下次会在哪个条件下改变决定」开始。先看专业实践和理论能解释什么，再用自己的经验界定适用范围。已有技能能承载时优先修改原句。不要把每次交流都写成一项新流程，也无需为每次改写先做一轮实验。
+
+例如，判断整套方案能否采用和判断各个改动贡献多少，需要的基线可能不同。前者可直接比较候选与现用版本，后者要考虑因子与交互。把这个区别写入方法，具体数据留在项目。
+
+- 「用 $distill-skill 看这篇分享，找出会改变下一次决策的经验，检查现有技能后按需更新。」[提炼示例](skills/distill-skill/references/examples.md)
+- 「用 $visual-refinement 看这段镜头，优先改善正常播放中最明显的问题，保留原有风格。」[视觉判断案例](skills/visual-refinement/references/decisions.md)
+- 「用 $model-driven-experiment-design 判断这两个参数能否分开调，先推导，再看已有数据能支持什么结论。」[实验方法](skills/model-driven-experiment-design/references/experiment-methods.md)
 
 ## 第一次使用
 
@@ -20,6 +33,8 @@ node manage.cjs status
 安装器只为选中的技能在 `~/.agents/skills/` 下创建目录链接。Windows 使用目录联接，macOS 和 Linux 使用符号链接。已有同名文件或目录时保留原样。克隆目录需要保留。安装后打开新的 Codex 会话，试用 `$show-my-work`。如果项目也包含同名技能，请检查实际加载路径，按需消除重名。
 
 也可以在已经认证的环境中用支持 GitHub 的技能管理器按名称选择 `skills/show-my-work`。避免同时用多个工具管理同一个目标。
+
+可将安装命令中的名称换成需要的技能，也可以一次选多个，例如 `node manage.cjs install distill-skill visual-refinement model-driven-experiment-design`。
 
 ## 同步
 

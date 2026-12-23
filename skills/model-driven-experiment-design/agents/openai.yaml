@@ -1,0 +1,4 @@
+interface:
+  display_name: 模型驱动实验设计
+  short_description: 利用理论压缩搜索空间，以最小可判别实验检验假设并调整研究边界
+  default_prompt: 用 $model-driven-experiment-design 组织这项研发，验证理论假设并设计实证对照。
