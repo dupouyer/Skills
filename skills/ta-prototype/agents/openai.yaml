@@ -1,0 +1,6 @@
+interface:
+  display_name: "TA 原型"
+  short_description: "选择能区分材质、几何或制作方案的最小原型，明确何时需要进入真实场景"
+  default_prompt: "用 $ta-prototype 为这个视觉分歧选一个能改变判断的对照，说明可以验证什么以及有哪些限制。"
+policy:
+  allow_implicit_invocation: false
