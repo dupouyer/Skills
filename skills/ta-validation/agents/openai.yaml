@@ -1,6 +1,6 @@
 interface:
   display_name: "TA Validation"
-  short_description: "核对材质绑定、平台执行和美术管线，判断交付是否在实际消费端生效"
-  default_prompt: "用 $ta-validation 只读核查这个效果在交付场景中是否生效，说明证据能支持到哪一步。"
+  short_description: "核实画面、资产或工具在目标环境中的实际效果，定位差异并界定风险"
+  default_prompt: "用 $ta-validation 核查目标环境中的实际结果，按现有授权选择验证方法，说明结论和证据范围。"
 policy:
   allow_implicit_invocation: false

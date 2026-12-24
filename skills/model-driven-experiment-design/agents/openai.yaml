@@ -1,6 +1,6 @@
 interface:
   display_name: "Model-Driven Experiment Design"
-  short_description: 利用理论压缩搜索空间，以最小可判别实验检验假设并调整研究边界
-  default_prompt: 用 $model-driven-experiment-design 组织这项研发，验证理论假设并设计实证对照。
+  short_description: "结合机制推导和实际观察设计实验，检验解释并判断因素间的相互影响"
+  default_prompt: "用 $model-driven-experiment-design 从这次的问题出发设计实验，说明怎样的观察能区分不同解释或改变选择。"
 policy:
   allow_implicit_invocation: false

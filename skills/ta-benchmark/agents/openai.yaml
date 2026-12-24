@@ -1,6 +1,6 @@
 interface:
   display_name: "TA Benchmark"
-  short_description: "对齐渲染质量、设备和实际工作量，判断测量波动是否足以改变采用结论"
-  default_prompt: "用 $ta-benchmark 核对这组数据能支持什么性能结论，区分局部收益和整帧预算。"
+  short_description: "选择适合研究目标的性能测量方法，判断瓶颈、收益和质量代价"
+  default_prompt: "用 $ta-benchmark 根据目标和可用证据选择测量或分析方法，说明哪些性能判断有依据、哪些仍待验证。"
 policy:
   allow_implicit_invocation: false

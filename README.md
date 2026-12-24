@@ -8,10 +8,10 @@
 
 | Skill | 什么时候用 |
 | --- | --- |
-| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 接手研究，决定先查画面、机制还是生产条件。 |
-| [ta-prototype](skills/ta-prototype/SKILL.md) | 用能区分候选的原型回答视觉或制作问题。 |
-| [ta-validation](skills/ta-validation/SKILL.md) | 追到实际使用的材质、平台变体或工具输出，核对交付是否生效。 |
-| [ta-benchmark](skills/ta-benchmark/SKILL.md) | 比较性能与质量代价，区分局部开销、整帧预算和测量波动。 |
+| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 需要确定技术美术研究方向、权衡方案或判断何时交审。 |
+| [ta-prototype](skills/ta-prototype/SKILL.md) | 探索一种表现或制作方式，验证设想或比较方案。 |
+| [ta-validation](skills/ta-validation/SKILL.md) | 验证目标环境中的实际效果，查明交付差异和风险。 |
+| [ta-benchmark](skills/ta-benchmark/SKILL.md) | 设计或复核性能测量，判断瓶颈、实际收益和质量代价。 |
 
 ## 通用方法
 
@@ -24,8 +24,8 @@
 | [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。 |
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
-| [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
-| [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 用机制推导缩小搜索范围，需要判断技术因果、交互与优化收益时选取有效对照。 |
+| [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
+| [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 从现象或假设出发，设计能区分解释的实验，判断如何调整研究方向。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
 | [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
 | [agent-coach](skills/agent-coach/SKILL.md) | 用指定会话复盘个人协作，回访练习并核对反例。 |

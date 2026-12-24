@@ -1,6 +1,6 @@
 interface:
   display_name: "Visual Refinement"
-  short_description: 从实际画面和交互体验发现视觉缺陷，结合参考、观察条件和成本选择改进方向
-  default_prompt: 用 $visual-refinement 对照目标与实际画面，优先改善最影响体验的缺陷，检查改动的代价并复核成品。
+  short_description: "探索视觉表现，依据观看和交互体验判断哪些特征值得保留或改变"
+  default_prompt: "用 $visual-refinement 围绕想传达的体验选择视觉方向，结合实际画面或交互说明取舍。"
 policy:
   allow_implicit_invocation: false
