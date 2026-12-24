@@ -1,5 +1,5 @@
 interface:
-  display_name: 提炼与维护 Skill
+  display_name: "Distill Skill"
   short_description: 从专业分享、理论推导和实践反馈中，提炼能改变下一次判断的经验
   default_prompt: 用 $distill-skill 提炼这次讨论中值得复用的判断。先看已有能力，按需精简、修订或新建。
 policy:

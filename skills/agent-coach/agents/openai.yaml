@@ -1,5 +1,5 @@
 interface:
-  display_name: "Agent 协作教练"
+  display_name: "Agent Coach"
   short_description: "回查协作转折，区分必要介入与可避免的返工，回访上次练习"
   default_prompt: "使用 $agent-coach 复盘我提供的协作记录，核对上次建议是否有可比结果。"
 policy:

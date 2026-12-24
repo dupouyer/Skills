@@ -1,5 +1,5 @@
 interface:
-  display_name: 任务接收
+  display_name: "Task Intake"
   short_description: 查找影响下一步的缺失输入，按需整理可交接的任务说明
   default_prompt: 用 $task-intake 整理这项任务，区分明确要求、可自主决定的部分和关键分歧。只输出可交接的 Prompt。
 policy:

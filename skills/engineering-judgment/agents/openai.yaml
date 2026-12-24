@@ -1,5 +1,5 @@
 interface:
-  display_name: 研发判断
+  display_name: "Engineering Judgment"
   short_description: 权衡误判代价与信息价值，决定继续、改道或收尾
   default_prompt: 用 $engineering-judgment 判断下一步最值得验证什么，什么结果会让你改变选择，何时可以停。
 policy:

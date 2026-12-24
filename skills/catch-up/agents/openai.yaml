@@ -1,5 +1,5 @@
 interface:
-  display_name: "跟上当前进度"
+  display_name: "Catch Up"
   short_description: "只读核对会话中的实际变化，说明影响和仍需用户选择或授权的事项"
   default_prompt: "用 $catch-up 告诉我离开后哪些结果变了，哪些事情还需要我决定。"
 policy:

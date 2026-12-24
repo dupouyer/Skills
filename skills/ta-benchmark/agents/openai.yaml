@@ -1,5 +1,5 @@
 interface:
-  display_name: "TA 性能对照"
+  display_name: "TA Benchmark"
   short_description: "对齐渲染质量、设备和实际工作量，判断测量波动是否足以改变采用结论"
   default_prompt: "用 $ta-benchmark 核对这组数据能支持什么性能结论，区分局部收益和整帧预算。"
 policy:

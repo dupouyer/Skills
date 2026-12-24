@@ -1,5 +1,5 @@
 interface:
-  display_name: 工作巡检
+  display_name: "Work Review"
   short_description: 按工作阶段复核真实决策，区分可避免的遗漏、过度约束和合理取舍
   default_prompt: 用 $work-review 只读复盘指定工作，按阶段选择适用原则。指出证据最强的改进机会，或说明为何保留现状、哪里无法判断。
 policy:

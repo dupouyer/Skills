@@ -1,5 +1,5 @@
 interface:
-  display_name: "TA 生产验证"
+  display_name: "TA Validation"
   short_description: "核对材质绑定、平台执行和美术管线，判断交付是否在实际消费端生效"
   default_prompt: "用 $ta-validation 只读核查这个效果在交付场景中是否生效，说明证据能支持到哪一步。"
 policy:
