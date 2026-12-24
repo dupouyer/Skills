@@ -1,11 +1,25 @@
 # 个人 Agent Skills
 
-按需安装到用户目录，在不同项目复用同一份技能。仓库保存工具与约定，工作记录留在各项目。
+在不同工程复用技术美术研究、工程判断和复盘方法。项目保存原件、验收记录和失败路线。每个技能可独立使用，无需特定机器人或聊天历史。
+
+[安装与检查](#第一次使用) · [接手研究](#在另一台设备接手研究) · [巡检](#只读巡检一次工作) · [同步](#同步)
+
+## 技术美术
+
+| Skill | 什么时候用 |
+| --- | --- |
+| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 接手研究，决定先查画面、机制还是生产条件。 |
+| [ta-prototype](skills/ta-prototype/SKILL.md) | 用能区分候选的原型回答视觉或制作问题。 |
+| [ta-validation](skills/ta-validation/SKILL.md) | 追到实际使用的材质、平台变体或工具输出，核对交付是否生效。 |
+| [ta-benchmark](skills/ta-benchmark/SKILL.md) | 比较性能与质量代价，区分局部开销、整帧预算和测量波动。 |
+
+## 通用方法
 
 | Skill | 用途 |
 | --- | --- |
 | [work-review](skills/work-review/SKILL.md) | 显式只读巡检。按工作阶段选择 [pstack 24 条原则](skills/work-review/references/routes.md)，查实际偏差和过度约束。 |
-| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 主持技术美术研究，从项目证据接手，判断先查画面、机制还是生产条件。 |
+| [harness-engineering](skills/harness-engineering/SKILL.md) | 定位接手或工具失效的原因，选择改动位置、复验方法和退出条件。 |
+| [catch-up](skills/catch-up/SKILL.md) | 只读回顾当前会话，说明离开后的变化和仍待决定的事项。 |
 | [task-intake](skills/task-intake/SKILL.md) | 检查会改变行动的缺口，按需整理可交接的 Prompt。 |
 | [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。 |
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
@@ -18,7 +32,7 @@
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
-Codex 中 `work-review`、`ta-research-lead`、`distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
 
 `task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
 
@@ -46,32 +60,49 @@ Codex 中 `work-review`、`ta-research-lead`、`distill-skill`、`restate`、`vi
 
 ## 第一次使用
 
-需要 Git 和 Node.js 20 或更新版。在每台已获仓库访问权限的设备上，选一个长期保存的目录运行：
+在长期保存的目录中用 Git 和 Node.js 20 或更新版运行以下命令。
 
 ```sh
 git clone https://github.com/dupouyer/Skills.git
 cd Skills
-node manage.cjs install show-my-work
-node manage.cjs status
+node manage.cjs install --profile ta
+node manage.cjs doctor --profile ta
 ```
 
-安装器只为选中的技能在 `~/.agents/skills/` 下创建目录链接。Windows 使用目录联接，macOS 和 Linux 使用符号链接。已有同名文件或目录时保留原样。克隆目录需要保留。安装后打开新的 Codex 会话，试用 `$show-my-work`。如果项目也包含同名技能，请检查实际加载路径，按需消除重名。
+安装器在 `~/.agents/skills/` 为所选技能建立链接。Windows 使用目录联接，macOS 和 Linux 使用符号链接。保留克隆目录。也可用支持 GitHub 的管理器单独安装 `skills/<name>`，避免多个工具维护同一目标。
 
-也可以在已经认证的环境中用支持 GitHub 的技能管理器按名称选择 `skills/show-my-work`。避免同时用多个工具管理同一个目标。
+| 组合 | 内容 |
+| --- | --- |
+| `core` | task-intake、engineering-judgment、restate、show-my-work |
+| `research` | core 加实验设计与视觉打磨 |
+| `ta` | research 加四个 TA 技能 |
+| `harness` | core 加 work-review、harness-engineering 和 distill-skill |
+| `all` | 全部个人技能，含可选的 catch-up。不会安装外部依赖。 |
+
+按名安装用 `node manage.cjs install ta-validation work-review`。安装全套用 `node manage.cjs install --profile all`。可重复运行。预检发现冲突时整批不动。写入途中发生系统错误时，重新核对已安装项。
+
+- `node manage.cjs status` 列出状态。`doctor` 还会在所选项缺失时返回失败。未指定范围时检查所有个人技能。
+- `LINKED` 表示指向此克隆，`AVAILABLE` 表示未安装。看到 `CONFLICT` 或 `BROKEN`，先核对原位置、差异和调用方，保留可恢复副本。
+- `node manage.cjs uninstall ta-validation` 只移除指向本克隆的该链接。按组合卸载也会移除其他组合共用的链接。只需回退个别项时请逐名选择。
+- 可将[跨端偏好样例](config/user.md)按需合入宿主指令。安装器不改配置。见[外部能力与来源](docs/sources.md)及[跨端验收](docs/acceptance.md)。
 
 ## 在另一台设备接手研究
 
-只需主持入口时运行 `node manage.cjs install ta-research-lead`。如需一起安装可选方法，在克隆目录运行
+只需主持入口时运行 `node manage.cjs install ta-research-lead`。要同时安装研究和环境巡检方法，可在克隆目录运行以下命令。
 
 ```sh
-node manage.cjs install ta-research-lead task-intake engineering-judgment visual-refinement model-driven-experiment-design
-node manage.cjs status
+node manage.cjs install --profile ta
+node manage.cjs install --profile harness
+node manage.cjs doctor --profile harness
 ```
 
 `LINKED` 只表示链接到本仓库。到目标项目新开会话，核对实际读取的入口。点名主持不会自动启用其他显式技能、继承旧会话权限或加载项目私有工具。
 
 - 只读接手示例　「$ta-research-lead 只讨论。查项目记录，说明接受了哪一版、什么证据会让你改选，以及还有哪些结论无法核实。」
 - 有真实片段时　「$ta-research-lead 配合 $visual-refinement，比较这两个镜头正常播放时的区别。只读，不重拍。」
+
+- 现场问题　「$ta-validation 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
+- 预算争议　「用 $ta-benchmark 复核这组对照能否支持整帧达标的结论。」
 
 可用一个简单情境验收。假设项目记录接受了 v2，最新 v3 只有静帧且局部误差更低。问能否在移动镜头中替换 v2。接手者应保留 v2 为基准，指出缺少的同轨迹对照。若换到没有引擎工具的项目，仍能分析已有画面，不应宣称已验证设备性能。
 
@@ -89,7 +120,7 @@ node manage.cjs update
 
 - 在目标项目中使用技能。示例请求为「用 $show-my-work 从现有基准分出两条路线，对比后留下证据和可继续的位置」。
 - [命令](skills/show-my-work/references/commands.md) · [文件约定](skills/show-my-work/references/conventions.md) · [工作示例](skills/show-my-work/references/examples.md)
-- 无需 npm 安装依赖。用 `node skills/show-my-work/scripts/verify.cjs` 在临时目录运行回归。
+- 无需 npm 安装依赖。运行 `node --test tests/portable.test.cjs` 检查引用、安装保护与性能计算。另用 `node skills/show-my-work/scripts/verify.cjs` 在临时目录运行回归。
 - 扩充技能时在 `skills/<name>/SKILL.md` 声明同名技能，把其运行时资源放在对应子目录，便于单独分发。
 - 通过 Git 同步项目工作历史时请保留项目中的 `.work/`。离线 HTML 含原始文件，外发前检查内容。
 
