@@ -1,38 +1,123 @@
 #!/usr/bin/env node
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {execFileSync}=require('node:child_process');
-const repo=__dirname,src=path.join(repo,'skills'),home=path.join(os.homedir(),'.agents','skills');
-const [cmd,...args]=process.argv.slice(2);
-const git=(...xs)=>execFileSync('git',['-C',repo,...xs],{encoding:'utf8'}).trim();
-function available(){
- return fs.readdirSync(src,{withFileTypes:true}).filter(e=>e.isDirectory()&&fs.existsSync(path.join(src,e.name,'SKILL.md'))).map(e=>e.name)
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
+
+const repo = __dirname;
+const source = path.join(repo, 'skills');
+const target = path.join(os.homedir(), '.agents', 'skills');
+const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+const real = file => fs.realpathSync.native(file);
+const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+
+const core = ['task-intake', 'engineering-judgment', 'restate', 'show-my-work'];
+const research = [...core, 'model-driven-experiment-design', 'visual-refinement'];
+const profiles = {
+  core, research,
+  ta: [...research, 'ta-research-lead', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
+  harness: [...core, 'work-review', 'harness-engineering', 'distill-skill']
+};
+
+function available() {
+  if (!stat(source)?.isDirectory()) throw Error('Expected a local skills directory');
+  return fs.readdirSync(source, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && stat(path.join(source, entry.name, 'SKILL.md'))?.isFile())
+    .map(entry => entry.name).sort();
 }
-function status(name,install){
- if(!available().includes(name))throw Error('Unknown Skill: '+name);
- const from=path.join(src,name),to=path.join(home,name);
- const old=fs.lstatSync(to,{throwIfNoEntry:false});
- if(old){
-  if(old.isSymbolicLink()&&fs.existsSync(to)&&fs.realpathSync(to)===fs.realpathSync(from)){
-   console.log('LINKED',to,'->',from);return
+
+function selection(cmd, args) {
+  const all = available();
+  let names = args;
+  if (args[0] === '--profile') {
+    if (args.length !== 2) throw Error('Choose one profile');
+    const name = args[1];
+    if (name !== 'all' && !Object.hasOwn(profiles, name)) throw Error('Unknown profile: ' + name);
+    names = name === 'all' ? all : profiles[name];
+  } else if (!args.length) {
+    if (cmd === 'install' || cmd === 'uninstall') throw Error('Choose a skill or --profile');
+    names = all;
   }
-  console.log('CONFLICT (left untouched)',to);process.exitCode=1;return
- }
- if(!install){console.log('AVAILABLE',name);return}
- fs.mkdirSync(home,{recursive:true});
- fs.symlinkSync(from,to,process.platform==='win32'?'junction':'dir');
- status(name,false)
+  if (!names.length) throw Error('No skills found');
+  for (const name of names) {
+    if (!all.includes(name)) throw Error('Unknown or incomplete skill: ' + name);
+  }
+  return [...new Set(names)];
 }
-function run(){
- if(cmd==='update'){
-  if(args.length)throw Error('update takes no arguments');
-  if(fs.realpathSync(git('rev-parse','--show-toplevel'))!==fs.realpathSync(repo))throw Error('Use a standalone clone');
-  if(git('status','--porcelain')||git('branch','--show-current')!=='main')throw Error('Expected a clean checkout on main');
-  if(!/^(?:https:\/\/github\.com\/|git@github\.com:)dupouyer\/skills(?:\.git)?\/?$/i.test(git('remote','get-url','origin')))throw Error('Check origin before updating');
-  console.log(git('pull','--ff-only','origin','main'));
-  console.log('HEAD',git('rev-parse','--short','HEAD'))
- }
- if(cmd==='install'&&!args.length)throw Error('Choose a Skill: '+available().join(', '));
- if(!['status','install','update'].includes(cmd)){console.log('node manage.cjs status | install <skill> ... | update');return}
- for(const name of args.length?args:available())status(name,cmd==='install')
+
+function inspect(name) {
+  const from = path.join(source, name);
+  const to = path.join(target, name);
+  const existing = stat(to);
+  let state = 'AVAILABLE';
+  if (existing) {
+    state = 'CONFLICT';
+    if (existing.isSymbolicLink()) {
+      if (!fs.existsSync(to)) state = 'BROKEN';
+      else if (real(to) === real(from)) state = 'LINKED';
+    }
+  }
+  return { name, from, to, state };
 }
-try{run()}catch(e){console.error(e.message);process.exitCode=1}
+
+function report({ name, from, to, state }) {
+  if (state === 'LINKED') console.log(state, to, '->', from);
+  else if (state === 'AVAILABLE') console.log(state, name);
+  else console.log(state, '(left untouched)', to);
+}
+
+function update() {
+  if (real(git('rev-parse', '--show-toplevel')) !== real(repo)) throw Error('Use a standalone clone');
+  if (git('status', '--porcelain', '--untracked-files=all') || git('branch', '--show-current') !== 'main') {
+    throw Error('Expected a clean checkout on main');
+  }
+  if (!/^(?:https:\/\/github\.com\/|git@github\.com:)dupouyer\/skills(?:\.git)?\/?$/i.test(git('remote', 'get-url', 'origin'))) {
+    throw Error('Check origin before updating');
+  }
+  console.log(git('pull', '--ff-only', 'origin', 'main'));
+  console.log('HEAD', git('rev-parse', '--short', 'HEAD'));
+}
+
+function run(cmd, args) {
+  if (cmd === 'update') {
+    if (args.length) throw Error('update takes no arguments');
+    update();
+    cmd = 'status';
+  }
+  if (!['status', 'doctor', 'install', 'uninstall'].includes(cmd)) {
+    console.log('node manage.cjs status | doctor | install | uninstall [<skill> ... | --profile core|research|ta|harness|all]');
+    console.log('node manage.cjs update');
+    if (cmd && !['-h', '--help'].includes(cmd)) process.exitCode = 1;
+    return;
+  }
+  const entries = selection(cmd, args).map(inspect);
+  const mutate = cmd === 'install' || cmd === 'uninstall';
+  if (mutate) {
+    for (const root of [path.dirname(target), target]) {
+      if (stat(root) && !stat(root).isDirectory()) throw Error('Check redirected skill root: ' + root);
+    }
+  }
+  const conflict = entries.some(e => ['CONFLICT', 'BROKEN'].includes(e.state));
+  if (conflict || !mutate) {
+    entries.forEach(report);
+    if (conflict || (cmd === 'doctor' && entries.some(e => e.state !== 'LINKED'))) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'install') fs.mkdirSync(target, { recursive: true });
+  for (const entry of entries) {
+    const { name, to, from, state } = entry;
+    if (inspect(name).state !== state) throw Error('Link changed during preflight: ' + to);
+    if (cmd === 'install' && state === 'AVAILABLE') {
+      fs.symlinkSync(from, to, process.platform === 'win32' ? 'junction' : 'dir');
+    } else if (cmd === 'uninstall' && state === 'LINKED') {
+      fs.unlinkSync(to); // Never traverse or remove the source directory.
+    }
+    const after = inspect(name);
+    if (after.state !== (cmd === 'install' ? 'LINKED' : 'AVAILABLE')) throw Error('Verify link: ' + to);
+    report(after);
+  }
+}
+
+try { run(process.argv[2], process.argv.slice(3)); }
+catch (error) { console.error(error.message); process.exitCode = 1; }

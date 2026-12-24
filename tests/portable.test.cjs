@@ -1,0 +1,162 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { spawnSync, execFileSync } = require('node:child_process');
+const { compare } = require('../skills/ta-benchmark/scripts/paired.cjs');
+
+const repo = path.resolve(__dirname, '..');
+const src = path.join(repo, 'skills');
+const dirs = fs.readdirSync(src, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+const read = file => fs.readFileSync(file, 'utf8');
+const link = (from, to) => fs.symlinkSync(from, to, process.platform === 'win32' ? 'junction' : 'dir');
+
+function workspace(t) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'skills test '));
+  const env = { ...process.env, USERPROFILE: home, HOME: home, GIT_TERMINAL_PROMPT: '0' };
+  const actual = execFileSync(process.execPath, ['-p', 'require("node:os").homedir()'], {env, encoding:'utf8'}).trim();
+  assert.equal(fs.realpathSync(actual), fs.realpathSync(home), 'refuse to touch real user skills');
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const root = path.join(home, '.agents', 'skills');
+  function cli(args, status = 0, cwd = repo) {
+    const result = spawnSync(process.execPath, ['manage.cjs', ...args], { cwd, env, encoding: 'utf8' });
+    assert.equal(result.status, status, JSON.stringify({ args, stdout: result.stdout, stderr: result.stderr }));
+    return result.stdout + result.stderr;
+  }
+  return { home, root, cli };
+}
+
+test('each standalone skill resolves its own resources and section links', () => {
+  assert.ok(dirs.length > 0);
+  for (const name of dirs) {
+    const folder = path.join(src, name);
+    const body = read(path.join(folder, 'SKILL.md'));
+    assert.equal(body.match(/^name: (.+)$/m)?.[1], name);
+    assert.match(body, /^description: .+/m);
+    const config = read(path.join(folder, 'agents', 'openai.yaml'));
+    const prompt = config.match(/default_prompt: (.+)/)?.[1];
+    if (prompt) assert.ok(prompt.includes('$' + name), name);
+    const pending = [path.join(folder, 'SKILL.md')];
+    const seen = new Set();
+    while (pending.length) {
+      const file = pending.pop();
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const text = read(file).replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+      for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
+        if (/^https?:/.test(match[1])) continue;
+        const [rel, anchor] = match[1].split('#');
+        const target = rel ? path.resolve(path.dirname(file), decodeURIComponent(rel)) : file;
+        assert.ok(target.startsWith(folder + path.sep), target);
+        assert.ok(fs.statSync(target).isFile(), target);
+        if (anchor) {
+          const headings = [...read(target).matchAll(/^#+ (.+)$/gm)].map(m => m[1].trim().toLowerCase().replace(/ /g, '-'));
+          assert.ok(headings.includes(decodeURIComponent(anchor)), match[1]);
+        }
+        if (target.endsWith('.md')) pending.push(target);
+      }
+    }
+    const refs = path.join(folder, 'references');
+    if (fs.existsSync(refs)) {
+      for (const f of fs.readdirSync(refs).filter(x => x.endsWith('.md'))) {
+        assert.ok(seen.has(path.join(refs, f)), name + ': unreachable reference ' + f);
+      }
+    }
+  }
+});
+
+test('fresh install, overlapping profiles, idempotence, and link-only rollback', t => {
+  const { cli, root } = workspace(t);
+  assert.match(cli(['doctor', '--profile', 'ta'], 1), /AVAILABLE/);
+  assert.equal(fs.existsSync(root), false);
+  cli(['install', '--profile', 'ta']);
+  cli(['doctor', '--profile', 'research']);
+  assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
+  cli(['install', '--profile', 'harness']);
+  cli(['install', '--profile', 'all']);
+  cli(['install', 'ta-validation', 'ta-validation']);
+  cli(['doctor']);
+  assert.deepEqual(fs.readdirSync(root).sort(), [...dirs].sort());
+  for (const name of dirs) {
+    assert.equal(fs.realpathSync(path.join(root, name)), fs.realpathSync(path.join(src, name)));
+    assert.equal(read(path.join(root, name, 'SKILL.md')), read(path.join(src, name, 'SKILL.md')));
+  }
+  cli(['uninstall', 'ta-validation']);
+  cli(['uninstall', 'ta-validation']);
+  assert.equal(fs.existsSync(path.join(root, 'ta-validation')), false);
+  assert.ok(fs.existsSync(path.join(src, 'ta-validation', 'SKILL.md')));
+  cli(['doctor', '--profile', 'core']);
+  cli(['uninstall', '--profile', 'all']);
+  assert.deepEqual(fs.readdirSync(root), []);
+});
+
+test('preflight preserves a local directory, foreign link and dangling link', t => {
+  const { home, root, cli } = workspace(t);
+  const personal = path.join(root, 'ta-validation');
+  fs.mkdirSync(personal, {recursive: true});
+  fs.writeFileSync(path.join(personal, 'mine'), 'keep');
+  const other = path.join(home, 'other');
+  fs.mkdirSync(other);
+  link(other, path.join(root, 'ta-prototype'));
+  link(path.join(home, 'missing'), path.join(root, 'ta-benchmark'));
+  const before = fs.readdirSync(root);
+  const result = cli(['install', '--profile', 'ta'], 1);
+  assert.match(result, /CONFLICT/);
+  assert.match(result, /BROKEN/);
+  assert.deepEqual(fs.readdirSync(root), before);
+  cli(['install', 'task-intake']);
+  cli(['uninstall', 'task-intake', 'ta-prototype'], 1);
+  cli(['doctor', 'task-intake']);
+  cli(['uninstall', 'ta-validation'], 1);
+  cli(['uninstall', 'ta-benchmark'], 1);
+  assert.equal(read(path.join(personal, 'mine')), 'keep');
+  assert.equal(fs.realpathSync(path.join(root, 'ta-prototype')), fs.realpathSync(other));
+  assert.ok(fs.lstatSync(path.join(root, 'ta-benchmark')).isSymbolicLink());
+});
+
+test('invalid input and redirected skill root cannot create links', t => {
+  const { home, root, cli } = workspace(t);
+  for (const args of [[], ['ta-validation', '../invalid'], ['--profile', 'constructor'], ['--profile', 'ta', 'extra']]) {
+    cli(['install', ...args], 1);
+  }
+  assert.equal(fs.existsSync(root), false);
+  const other = path.join(home, 'external');
+  fs.mkdirSync(other);
+  fs.mkdirSync(path.dirname(root));
+  link(other, root);
+  cli(['install', '--profile', 'all'], 1);
+  assert.deepEqual(fs.readdirSync(other), []);
+});
+
+test('update refuses overlays, non-main and wrong remotes before pulling', t => {
+  const { home, cli } = workspace(t);
+  const copy = path.join(home, 'fixture');
+  const git = (...args) => execFileSync('git', ['-C', copy, ...args], {stdio:'pipe'});
+  fs.mkdirSync(copy);
+  fs.copyFileSync(path.join(repo, 'manage.cjs'), path.join(copy, 'manage.cjs'));
+  git('init', '-q', '-b', 'main');
+  git('add', 'manage.cjs');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgSign=false',
+    '-c', 'core.hooksPath=disabled', 'commit', '-qm', 'test fixture');
+  git('remote', 'add', 'origin', 'https://example.invalid/other');
+  assert.match(cli(['update'], 1, copy), /Check origin/);
+  git('switch', '-qc', 'wip');
+  assert.match(cli(['update'], 1, copy), /clean checkout/);
+  git('switch', '-q', 'main');
+  fs.writeFileSync(path.join(copy, 'untracked'), 'local');
+  assert.match(cli(['update'], 1, copy), /clean checkout/);
+});
+
+test('matched timing deltas preserve order, sign, and even-sized median', () => {
+  assert.deepEqual(compare(['2.6,2.4','3.0,2.8','3.2,3.3']), {
+    pairs:3, saved_ms:[0.2,0.2,-0.1], median_saved_ms:0.2, min_saved_ms:-0.1, max_saved_ms:0.2
+  });
+  assert.equal(compare(['1,0','2,3','12,2','12,6']).median_saved_ms, 3.5);
+  assert.equal(compare(['1,1']).median_saved_ms, 0);
+  assert.equal(compare(['1,0','2,2','5,1']).median_saved_ms, 1);
+  for (const value of ['',',1','2,','1,2,3','NaN,1','1,-1','Infinity,0','2s,1']) {
+    assert.throws(() => compare([value]));
+  }
+  assert.throws(() => compare([]));
+});
