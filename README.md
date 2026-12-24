@@ -4,6 +4,8 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [task-intake](skills/task-intake/SKILL.md) | 检查会改变行动的缺口，按需整理可交接的 Prompt。 |
+| [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。 |
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
@@ -15,6 +17,11 @@
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
 Codex 中 `distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+
+`task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
+
+- 「用 $task-intake 把讨论整理为可交接的 Prompt，保留尚未决定的条件。只整理，不执行。」
+- 「用 $engineering-judgment 比较再调参数和换条路线的代价。哪条证据最可能让你改变建议？」[判断示例](skills/engineering-judgment/references/decisions.md)
 
 ## 如何积累经验
 
