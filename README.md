@@ -8,6 +8,13 @@
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 用机制推导缩小搜索范围，需要判断技术因果、交互与优化收益时选取有效对照。 |
+| [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
+
+## 分发边界与调用方式
+
+这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
+
+Codex 中 `distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
 
 ## 如何积累经验
 
@@ -38,13 +45,13 @@ node manage.cjs status
 
 ## 同步
 
-在一台设备修改技能源文件，提交并推送到 main。其他设备在克隆目录运行：
+建议通过 PR 审阅改动。合入 main 后，其他设备先用 `git status --short` 查未跟踪文件，用 `git diff` 和 `git diff --cached` 核对本地修改，尤其是调用策略。先将需要保留的本地差异另存或提交到独立分支，再在干净的 main 上运行
 
 ```sh
 node manage.cjs update
 ```
 
-只允许在本仓库的干净 main 分支执行快进拉取。已安装的链接随即指向更新后的文件。更新是手动触发的，不会自动提交本地改动，也不会安装后续新增的技能。
+更新器只执行快进拉取。已安装的链接随即指向更新后的文件。更新是手动触发的，不会自动提交本地改动，也不会安装后续新增的技能。
 
 ## 使用与维护
 
