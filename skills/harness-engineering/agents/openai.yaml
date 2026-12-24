@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agent 环境设计与维护"
+  short_description: "从真实接手和交付问题判断应改工具、技能、项目入口还是减少约束"
+  default_prompt: "用 $harness-engineering 只读检查这次接手为何失效，给出最小改进、复验方法和退出条件。"
+policy:
+  allow_implicit_invocation: false
