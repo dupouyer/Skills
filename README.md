@@ -4,6 +4,7 @@
 
 | Skill | 用途 |
 | --- | --- |
+| [work-review](skills/work-review/SKILL.md) | 显式只读巡检。按工作阶段选择 [pstack 24 条原则](skills/work-review/references/routes.md)，查实际偏差和过度约束。 |
 | [ta-research-lead](skills/ta-research-lead/SKILL.md) | 主持技术美术研究，从项目证据接手，判断先查画面、机制还是生产条件。 |
 | [task-intake](skills/task-intake/SKILL.md) | 检查会改变行动的缺口，按需整理可交接的 Prompt。 |
 | [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。 |
@@ -17,12 +18,21 @@
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
-Codex 中 `ta-research-lead`、`distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+Codex 中 `work-review`、`ta-research-lead`、`distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
 
 `task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
 
 - 「用 $task-intake 把讨论整理为可交接的 Prompt，保留尚未决定的条件。只整理，不执行。」
 - 「用 $engineering-judgment 比较再调参数和换条路线的代价。哪条证据最可能让你改变建议？」[判断示例](skills/engineering-judgment/references/decisions.md)
+
+## 只读巡检一次工作
+
+在本仓库运行 `node manage.cjs install work-review`，然后到目标项目的新会话中显式点名。可独立使用，也可结合项目已有的 [Harness 巡检方法](skills/work-review/references/harness.md)。不要求执行者提前填表或加载这些原则。
+
+- 「$work-review 只读复盘这次材质优化。以我提醒之前的记录为准，哪一步本来就有条件发现问题？也找支持维持现状的证据。」
+- 「$work-review 看这个项目上一个完整周的工作。按阶段选适用原则，复核上次发现，只报告新增证据和判断变化。」
+
+[对照案例](skills/work-review/references/examples.md)演示相同结果在不同约束下如何改判。新知识可以先用于巡检，后续是否调整执行层单独决定。巡检不启用定时任务，也不写回项目。原则改编自 Lauren Tan 的 pstack，见[来源与改编](skills/work-review/references/routes.md#来源与改编)与 [MIT 许可](skills/work-review/NOTICE.txt)。
 
 ## 如何积累经验
 
