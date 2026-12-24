@@ -27,12 +27,14 @@
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 观察实际画面与交互，找出最影响观感的缺陷并检查修正代价。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 用机制推导缩小搜索范围，需要判断技术因果、交互与优化收益时选取有效对照。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
+| [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
+| [agent-coach](skills/agent-coach/SKILL.md) | 用指定会话复盘个人协作，回访练习并核对反例。 |
 
 ## 分发边界与调用方式
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
-Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement` 和 `model-driven-experiment-design` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement`、`model-driven-experiment-design`、`llm-wiki` 和 `agent-coach` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
 
 `task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
 
@@ -77,6 +79,7 @@ node manage.cjs doctor --profile ta
 | `research` | core 加实验设计与视觉打磨 |
 | `ta` | research 加四个 TA 技能 |
 | `harness` | core 加 work-review、harness-engineering 和 distill-skill |
+| `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
 | `all` | 全部个人技能，含可选的 catch-up。不会安装外部依赖。 |
 
 按名安装用 `node manage.cjs install ta-validation work-review`。安装全套用 `node manage.cjs install --profile all`。可重复运行。预检发现冲突时整批不动。写入途中发生系统错误时，重新核对已安装项。
@@ -85,6 +88,18 @@ node manage.cjs doctor --profile ta
 - `LINKED` 表示指向此克隆，`AVAILABLE` 表示未安装。看到 `CONFLICT` 或 `BROKEN`，先核对原位置、差异和调用方，保留可恢复副本。
 - `node manage.cjs uninstall ta-validation` 只移除指向本克隆的该链接。按组合卸载也会移除其他组合共用的链接。只需回退个别项时请逐名选择。
 - 技能安装与[用户级指令](config/AGENTS.md)分开。需要共享个人工作约定时，先运行 `node manage.cjs config diff`，再按[目标文件和迁移步骤](docs/instructions.md)安装。见[外部能力与来源](docs/sources.md)及[跨端验收](docs/acceptance.md)。
+
+## 维护知识和复盘个人协作
+
+```sh
+node manage.cjs install --profile knowledge
+node manage.cjs doctor --profile knowledge
+```
+
+- 「用 $llm-wiki 比较这两份实验记录。哪些结论还成立？先只读。」[虚构案例](skills/llm-wiki/references/conflict.md) · [建库与检查](skills/llm-wiki/references/tool.md)
+- 「用 $agent-coach 只看这段导出记录。我的提醒改变了结果吗？」[对照案例](skills/agent-coach/references/replay.md) · [回访示例](skills/agent-coach/references/follow-up.md)
+
+直接阅读材料不依赖其他技能。可选索引工具需要 Python 3.11 以上。安装不会读取聊天历史、复制个人知识库或建立定时任务。私有笔记放在克隆目录和技能安装目录之外。宿主读取、原生引用核验和私有报告写入交给所在项目。
 
 ## 在另一台设备接手研究
 

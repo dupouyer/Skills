@@ -16,10 +16,11 @@ const core = ['task-intake', 'engineering-judgment', 'restate', 'show-my-work'];
 const research = [...core, 'model-driven-experiment-design', 'visual-refinement'];
 const profiles = {
   core, research,
+  knowledge: ['llm-wiki', 'agent-coach'],
   ta: [...research, 'ta-research-lead', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
   harness: [...core, 'work-review', 'harness-engineering', 'distill-skill']
 };
-const required = new Set([...profiles.ta, ...profiles.harness, 'catch-up']);
+const required = new Set([...Object.values(profiles).flat(), 'catch-up']);
 
 function available() {
   if (!stat(source)?.isDirectory()) throw Error('Expected a local skills directory');
@@ -33,6 +34,16 @@ function checkSource(name) {
   const agents = path.join(dir, 'agents');
   if (!stat(dir)?.isDirectory()) throw Error('Missing or redirected skill directory: ' + name);
   if (!stat(path.join(dir, 'SKILL.md'))?.isFile()) throw Error('Missing skill entry: ' + name + '/SKILL.md');
+  const resources = {
+    'llm-wiki': ['scripts/wiki.py', 'templates/domain.md', 'references/conflict.md', 'references/tool.md'],
+    'agent-coach': ['references/replay.md', 'references/follow-up.md']
+  };
+  for (const rel of Object.hasOwn(resources, name) ? resources[name] : []) {
+    const file = path.join(dir, rel);
+    if (!stat(path.dirname(file))?.isDirectory() || !stat(file)?.isFile()) {
+      throw Error('Missing skill resource: ' + name + '/' + rel);
+    }
+  }
   if (required.has(name) && (!stat(agents)?.isDirectory() || !stat(path.join(agents, 'openai.yaml'))?.isFile())) {
     throw Error('Missing skill configuration: ' + name + '/agents/openai.yaml');
   }
@@ -99,7 +110,7 @@ function run(cmd, args) {
     cmd = 'status';
   }
   if (!['status', 'doctor', 'install', 'uninstall'].includes(cmd)) {
-    console.log('node manage.cjs status | doctor | install | uninstall [<skill> ... | --profile core|research|ta|harness|all]');
+    console.log('node manage.cjs status | doctor | install | uninstall [<skill> ... | --profile core|research|ta|harness|knowledge|all]');
     console.log('node manage.cjs update');
     console.log('node manage.cjs config diff | install | doctor | rollback [--host <name>]  (config --help)');
     if (cmd && !['-h', '--help'].includes(cmd)) process.exitCode = 1;

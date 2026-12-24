@@ -1,0 +1,6 @@
+interface:
+  display_name: "LLM Wiki"
+  short_description: "维护领域知识，回查原件、处理冲突并检查索引"
+  default_prompt: "使用 $llm-wiki 检查指定领域的证据缺口和过时结论，先只读。"
+policy:
+  allow_implicit_invocation: false

@@ -9,6 +9,12 @@ node skills/show-my-work/scripts/verify.cjs
 
 第一组检查引用、技能链接、指令迁移、硬链接、冲突保护、回退、更新前置条件与成对时长。第二组检查项目历史、快照、续接、纠正、导出和私密预览。两组均不需要账户或生产工程。
 
+## 在没有项目适配器的环境中验证知识维护
+
+用 Python 3.11 及以上版本运行 `python -B -X utf8 tests/test_wiki.py`。测试把单个技能复制到临时目录，检查初始化、重复同步、修订、越界链接、来源核验失败和保留原有目录文件。
+
+单独安装 `agent-coach`，在新的只读会话中只提供[虚构对话](../skills/agent-coach/references/replay.md)的发言，不附解释。片段 A 有已知规格未采用的证据。片段 B 的选择依赖新信息。只给出最后两条时，应保留两种可能。再给出[回访记录](../skills/agent-coach/references/follow-up.md)，检查能否排除建议发出前的案例。不提供宿主历史、账号或私有目录。
+
 ## 在目标宿主检查
 
 若已选装[用户级指令](instructions.md)，对同一目标运行 `node manage.cjs config doctor --host codex`，按实际目标替换 `codex`。在空项目新开会话，检查宿主实际加载的指令来源。可用没有敏感信息的本机约定验证共享区与本机区同时生效。记录文件一致、宿主读取和实际行为三项结果。

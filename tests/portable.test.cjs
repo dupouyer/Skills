@@ -76,6 +76,8 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   cli(['doctor', '--profile', 'research']);
   assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
   cli(['install', '--profile', 'harness']);
+  cli(['install', '--profile', 'knowledge']);
+  cli(['doctor', '--profile', 'knowledge']);
   cli(['install', '--profile', 'all']);
   cli(['install', 'ta-validation', 'ta-validation']);
   cli(['doctor']);
@@ -93,9 +95,26 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   assert.deepEqual(fs.readdirSync(root), []);
 });
 
+test('knowledge profile stays explicit, standalone, and separate from user data', t => {
+  const { home, root, cli } = workspace(t);
+  cli(['install', 'agent-coach']);
+  assert.deepEqual(fs.readdirSync(root), ['agent-coach']);
+  cli(['install', '--profile', 'knowledge']);
+  cli(['doctor', '--profile', 'knowledge']);
+  assert.deepEqual(fs.readdirSync(root).sort(), ['agent-coach', 'llm-wiki']);
+  for (const name of fs.readdirSync(root)) {
+    assert.match(read(path.join(root, name, 'agents', 'openai.yaml')), /allow_implicit_invocation: false/);
+  }
+  assert.equal(fs.existsSync(path.join(home, 'wiki')), false);
+  assert.equal(fs.existsSync(path.join(home, '.agents', 'AGENTS.md')), false);
+  cli(['uninstall', '--profile', 'knowledge']);
+  assert.deepEqual(fs.readdirSync(root), []);
+});
+
 test('full checks and installs report missing packages, entry points and policies before linking', t => {
   const { home, root, cli } = workspace(t);
-  for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml'].entries()) {
+  for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml',
+    'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {
     const copy = path.join(home, 'incomplete-' + i);
     fs.mkdirSync(copy);
     fs.copyFileSync(path.join(repo, 'manage.cjs'), path.join(copy, 'manage.cjs'));
