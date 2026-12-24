@@ -2,7 +2,7 @@
 
 在不同工程复用技术美术研究、工程判断和复盘方法。项目保存原件、验收记录和失败路线。每个技能可独立使用，无需特定机器人或聊天历史。
 
-[安装与检查](#第一次使用) · [接手研究](#在另一台设备接手研究) · [巡检](#只读巡检一次工作) · [同步](#同步)
+[安装与检查](#第一次使用) · [用户级指令](docs/instructions.md) · [接手研究](#在另一台设备接手研究) · [巡检](#只读巡检一次工作) · [同步](#同步)
 
 ## 技术美术
 
@@ -84,7 +84,7 @@ node manage.cjs doctor --profile ta
 - `node manage.cjs status` 列出状态。`doctor` 还会在所选项未安装时返回失败。默认检查全部个人技能。仓库缺少应有的技能目录、`SKILL.md` 或调用配置时，先修复克隆再安装。
 - `LINKED` 表示指向此克隆，`AVAILABLE` 表示未安装。看到 `CONFLICT` 或 `BROKEN`，先核对原位置、差异和调用方，保留可恢复副本。
 - `node manage.cjs uninstall ta-validation` 只移除指向本克隆的该链接。按组合卸载也会移除其他组合共用的链接。只需回退个别项时请逐名选择。
-- 可将[跨端偏好样例](config/user.md)按需合入宿主指令。安装器不改配置。见[外部能力与来源](docs/sources.md)及[跨端验收](docs/acceptance.md)。
+- 技能安装与[用户级指令](config/AGENTS.md)分开。需要共享个人工作约定时，先运行 `node manage.cjs config diff`，再按[目标文件和迁移步骤](docs/instructions.md)安装。见[外部能力与来源](docs/sources.md)及[跨端验收](docs/acceptance.md)。
 
 ## 在另一台设备接手研究
 
@@ -115,6 +115,8 @@ node manage.cjs update
 ```
 
 更新器只执行快进拉取。已安装的链接随即指向更新后的文件。更新是手动触发的，不会自动提交本地改动，也不会安装后续新增的技能。
+
+已安装用户级指令的设备，在拉取后对原目标依次运行 `config diff`、`config install` 和 `config doctor`。[更新与回退](docs/instructions.md#更新与回退)说明如何保留本机规则。
 
 ## 使用与维护
 

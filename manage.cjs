@@ -92,6 +92,7 @@ function update() {
 }
 
 function run(cmd, args) {
+  if (cmd === 'config') return require('./config/manage.cjs')(args);
   if (cmd === 'update') {
     if (args.length) throw Error('update takes no arguments');
     update();
@@ -100,6 +101,7 @@ function run(cmd, args) {
   if (!['status', 'doctor', 'install', 'uninstall'].includes(cmd)) {
     console.log('node manage.cjs status | doctor | install | uninstall [<skill> ... | --profile core|research|ta|harness|all]');
     console.log('node manage.cjs update');
+    console.log('node manage.cjs config diff | install | doctor | rollback [--host <name>]  (config --help)');
     if (cmd && !['-h', '--help'].includes(cmd)) process.exitCode = 1;
     return;
   }

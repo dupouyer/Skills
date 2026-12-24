@@ -167,6 +167,156 @@ test('update refuses overlays, non-main and wrong remotes before pulling', t => 
   assert.match(cli(['update'], 1, copy), /clean checkout/);
 });
 
+function instructions(t) {
+  const { home, cli } = workspace(t);
+  const repo = path.join(home, 'test clone');
+  fs.mkdirSync(repo);
+  fs.copyFileSync(path.join(__dirname, '..', 'manage.cjs'), path.join(repo, 'manage.cjs'));
+  fs.cpSync(path.join(__dirname, '..', 'config'), path.join(repo, 'config'), { recursive: true });
+  const config = (args, code) => cli(['config', ...args], code, repo);
+  const file = path.join(home, '.agents', 'AGENTS.md');
+  const template = path.join(repo, 'config', 'AGENTS.md');
+  const backups = path.join(home, '.agents', 'state', 'skills-config', 'agents');
+  return { home, config, file, template, backups };
+}
+
+test('config is opt-in, read-only checks, idempotent install, updates and rollback', t => {
+  const { config, file, template, backups } = instructions(t);
+  const original = read(template);
+  assert.match(config(['doctor'], 1), /MISSING/);
+  assert.match(config(['diff']), /UTC\+8/);
+  assert.equal(fs.existsSync(path.dirname(file)), false);
+  assert.match(config(['install']), /INSTALLED/);
+  const initial = read(file);
+  assert.ok(initial.includes(original));
+  assert.match(config(['doctor']), /OPTIONAL missing: work-review/);
+  assert.match(config(['install']), /CURRENT/);
+  assert.equal(fs.readdirSync(backups).length, 1);
+  const local = '私有内容\r\n  keep  ';
+  fs.appendFileSync(file, local);
+  fs.appendFileSync(template, 'New rule\n');
+  assert.match(config(['doctor'], 1), /OUTDATED/);
+  const diff = config(['diff']);
+  assert.match(diff, /\+ New rule/);
+  assert.doesNotMatch(diff, /私有内容|UTC\+8/);
+  config(['install']);
+  assert.equal(read(file).endsWith(local), true);
+  config(['doctor']);
+  config(['rollback']);
+  assert.equal(read(file), initial + local);
+  assert.match(config(['rollback'], 1), /changed since/);
+  fs.writeFileSync(file, initial);
+  fs.unlinkSync(template);
+  config(['rollback']);
+  assert.equal(fs.existsSync(file), false);
+  config(['rollback'], 1);
+});
+
+test('migration binds review to the original, local file, host and template without logging private text', t => {
+  const { config, file, home, template } = instructions(t);
+  const local = path.join(home, 'private draft.md');
+  const original = '\uFEFForiginal-secret\r\n';
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, original);
+  fs.writeFileSync(local, 'local-secret');
+  const args = ['--local', local];
+  const review = config(['diff', ...args]);
+  assert.doesNotMatch(review, /original-secret|local-secret/);
+  const token = review.match(/--adopt ([a-f0-9]{64})/)[1];
+  const install = ['install', ...args, '--adopt', token];
+  config(['install'], 1);
+  config(['install', '--adopt', token], 1);
+  fs.appendFileSync(local, 'extra');
+  config(install, 1);
+  fs.writeFileSync(local, 'local-secret');
+  fs.appendFileSync(file, 'extra');
+  config(install, 1);
+  fs.writeFileSync(file, original);
+  const source = read(template);
+  fs.appendFileSync(template, 'another rule\n');
+  config(install, 1);
+  assert.equal(read(file), original);
+  fs.writeFileSync(template, source);
+  config(install);
+  assert.match(read(file), /^\uFEFF<!-- skills:shared /);
+  assert.match(read(file), /\r\nlocal-secret$/);
+  config(['doctor']);
+  config(['install', ...args], 1);
+  config(['rollback']);
+  assert.equal(read(file), original);
+});
+
+test('recognized hard links keep their inode and local text, unknown links and broken groups stop writes', t => {
+  const { home, file, config, template } = instructions(t);
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, 'my preferences');
+  const names = ['.codex', '.grok', '.gemini'].map(folder => {
+    fs.mkdirSync(path.join(home, folder));
+    const alias = path.join(home, folder, 'AGENTS.md');
+    fs.linkSync(file, alias);
+    return alias;
+  });
+  const extra = path.join(home, 'unknown');
+  fs.linkSync(file, extra);
+  assert.match(config(['install'], 1), /Unknown hard link/);
+  fs.unlinkSync(extra);
+  const token = config(['diff']).match(/--adopt ([a-f0-9]{64})/)[1];
+  config(['install', '--adopt', token, '--host', 'codex'], 1);
+  config(['install', '--adopt', token]);
+  assert.ok(read(file).endsWith('my preferences'));
+  for (const alias of names) assert.equal(read(alias), read(file));
+  config(['doctor', '--host', 'gemini-agents']);
+  fs.appendFileSync(template, 'New shared rule\n');
+  config(['install', '--host', 'grok']);
+  assert.equal(fs.statSync(file).nlink, 4);
+  config(['rollback', '--host', 'codex']);
+  assert.doesNotMatch(read(file), /New shared rule/);
+  fs.unlinkSync(names[0]);
+  assert.match(config(['doctor'], 1), /group changed/);
+  config(['install'], 1);
+  fs.linkSync(file, names[0]);
+  config(['rollback']);
+  for (const alias of names) assert.equal(read(alias), 'my preferences');
+});
+
+test('config refuses invalid targets, redirected directories and unsafe templates', t => {
+  const { home, file, config, template } = instructions(t);
+  const external = path.join(home, 'external');
+  fs.mkdirSync(external);
+  link(external, path.join(home, '.codex'));
+  for (const host of ['../other', 'constructor', 'codex']) config(['install', '--host', host], 1);
+  assert.deepEqual(fs.readdirSync(external), []);
+  config(['install', '--host', 'claude']);
+  assert.ok(read(path.join(home, '.claude', 'CLAUDE.md')).includes(read(template)));
+  assert.equal(fs.existsSync(file), false);
+  link(external, path.join(home, '.agents', 'state', 'skills-config', 'agents'));
+  config(['install'], 1);
+  assert.deepEqual(fs.readdirSync(external), []);
+  fs.writeFileSync(template, '');
+  config(['install', '--host', 'gemini'], 1);
+  assert.equal(fs.existsSync(path.join(home, '.gemini')), false);
+});
+
+test('config protects modified, missing or duplicate blocks, backups and subsequent local edits', t => {
+  const { file, config, backups, template } = instructions(t);
+  config(['install']);
+  const valid = read(file);
+  for (const text of [valid.replace('UTC+8', 'UTC'), valid + valid, 'lost marker', Buffer.from([0xff])]) {
+    fs.writeFileSync(file, text);
+    const before = fs.readFileSync(file);
+    config(['doctor'], 1);
+    config(['install'], 1);
+    assert.deepEqual(fs.readFileSync(file), before);
+  }
+  fs.writeFileSync(file, valid + read(template));
+  assert.match(config(['doctor'], 1), /DUPLICATE/);
+  config(['rollback'], 1);
+  fs.writeFileSync(file, valid);
+  fs.appendFileSync(path.join(backups, fs.readdirSync(backups)[0]), ' ');
+  assert.match(config(['rollback'], 1), /Backup changed/);
+  assert.equal(read(file), valid);
+});
+
 test('matched timing deltas preserve order, sign, and even-sized median', () => {
   assert.deepEqual(compare(['2.6,2.4','3.0,2.8','3.2,3.3']), {
     pairs:3, saved_ms:[0.2,0.2,-0.1], median_saved_ms:0.2, min_saved_ms:-0.1, max_saved_ms:0.2
