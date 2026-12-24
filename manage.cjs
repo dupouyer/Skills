@@ -19,12 +19,23 @@ const profiles = {
   ta: [...research, 'ta-research-lead', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
   harness: [...core, 'work-review', 'harness-engineering', 'distill-skill']
 };
+const required = new Set([...profiles.ta, ...profiles.harness, 'catch-up']);
 
 function available() {
   if (!stat(source)?.isDirectory()) throw Error('Expected a local skills directory');
-  return fs.readdirSync(source, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && stat(path.join(source, entry.name, 'SKILL.md'))?.isFile())
-    .map(entry => entry.name).sort();
+  const found = fs.readdirSync(source, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() || entry.isSymbolicLink()).map(entry => entry.name);
+  return [...new Set([...required, ...found])].sort();
+}
+
+function checkSource(name) {
+  const dir = path.join(source, name);
+  const agents = path.join(dir, 'agents');
+  if (!stat(dir)?.isDirectory()) throw Error('Missing or redirected skill directory: ' + name);
+  if (!stat(path.join(dir, 'SKILL.md'))?.isFile()) throw Error('Missing skill entry: ' + name + '/SKILL.md');
+  if (required.has(name) && (!stat(agents)?.isDirectory() || !stat(path.join(agents, 'openai.yaml'))?.isFile())) {
+    throw Error('Missing skill configuration: ' + name + '/agents/openai.yaml');
+  }
 }
 
 function selection(cmd, args) {
@@ -41,7 +52,8 @@ function selection(cmd, args) {
   }
   if (!names.length) throw Error('No skills found');
   for (const name of names) {
-    if (!all.includes(name)) throw Error('Unknown or incomplete skill: ' + name);
+    if (!all.includes(name)) throw Error('Unknown skill: ' + name);
+    checkSource(name);
   }
   return [...new Set(names)];
 }

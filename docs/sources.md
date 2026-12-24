@@ -19,8 +19,16 @@
 
 ## 他人的公开技能
 
-- [Matt Pocock 的工程方法](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering)可选用 diagnosing-bugs、tdd、codebase-design、domain-modeling、grilling、pr 等。pr 的图示方法还注明了 Dex Horthy 的 [show-me](https://github.com/humanlayer/skills/tree/main/plugins/show-me)。
-- [pstack](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills)可选用 technical-writing、unslop 和 bro。使用同名工程技能前核实实际路径，尤其是 tdd 和 teach。
-- 对已有项目先检查本地规则。规格、任务拆解、缺陷流转、并行实施、提交顺序和审查工作树范围经常随项目改变。读取上游说明不会自动获得委派或外发权限。
+在新设备按工作需要选装。下列目录可用于定位原版。`install --profile all` 只安装个人技能，不会还原其他设备对上游包的修改。
+
+| 作者和目录 | 可选技能 |
+| --- | --- |
+| Matt Pocock [engineering](https://github.com/mattpocock/skills/tree/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777/skills/engineering) | diagnosing-bugs、tdd、codebase-design、domain-modeling、pr、wizard、prototype、code-review、improve-codebase-architecture、to-spec、to-tickets |
+| Matt Pocock [productivity](https://github.com/mattpocock/skills/tree/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777/skills/productivity) | writing-for-agents、grilling、teach、to-questionnaire |
+| Lauren Tan [pstack](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills) | technical-writing、unslop、bro、benchmark-checklist |
+
+使用同名技能前核实实际路径，尤其是 tdd 和 teach。pr 的图示方法还注明了 Dex Horthy 的 [show-me](https://github.com/humanlayer/skills/tree/main/plugins/show-me)。原型用于试探代码结构或界面时选 prototype，比较材质在实际镜头中的表现时选 ta-prototype。测软件吞吐时可用 benchmark-checklist，比较同等画质下的渲染开销时选 ta-benchmark。
+
+对已有项目先检查本地规则。规格、任务拆解、缺陷流转、并行实施、提交顺序和审查工作树范围经常随项目改变。读取上游说明不会自动获得委派或外发权限。
 
 以上提交是可复核的对照版本。选装时从原始仓库取得完整目录并核对许可证、同级引用与调用策略。在设备上另记实际版本、来源路径和本地差异。升级前同时对比已知原版、本地版和候选新版，检查附属模板与脚本。保留有价值的差异，已被上游覆盖的改编可在复验后退出。

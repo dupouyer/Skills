@@ -81,7 +81,7 @@ node manage.cjs doctor --profile ta
 
 按名安装用 `node manage.cjs install ta-validation work-review`。安装全套用 `node manage.cjs install --profile all`。可重复运行。预检发现冲突时整批不动。写入途中发生系统错误时，重新核对已安装项。
 
-- `node manage.cjs status` 列出状态。`doctor` 还会在所选项缺失时返回失败。未指定范围时检查所有个人技能。
+- `node manage.cjs status` 列出状态。`doctor` 还会在所选项未安装时返回失败。默认检查全部个人技能。仓库缺少应有的技能目录、`SKILL.md` 或调用配置时，先修复克隆再安装。
 - `LINKED` 表示指向此克隆，`AVAILABLE` 表示未安装。看到 `CONFLICT` 或 `BROKEN`，先核对原位置、差异和调用方，保留可恢复副本。
 - `node manage.cjs uninstall ta-validation` 只移除指向本克隆的该链接。按组合卸载也会移除其他组合共用的链接。只需回退个别项时请逐名选择。
 - 可将[跨端偏好样例](config/user.md)按需合入宿主指令。安装器不改配置。见[外部能力与来源](docs/sources.md)及[跨端验收](docs/acceptance.md)。
@@ -93,6 +93,7 @@ node manage.cjs doctor --profile ta
 ```sh
 node manage.cjs install --profile ta
 node manage.cjs install --profile harness
+node manage.cjs doctor --profile ta
 node manage.cjs doctor --profile harness
 ```
 
@@ -100,7 +101,6 @@ node manage.cjs doctor --profile harness
 
 - 只读接手示例　「$ta-research-lead 只讨论。查项目记录，说明接受了哪一版、什么证据会让你改选，以及还有哪些结论无法核实。」
 - 有真实片段时　「$ta-research-lead 配合 $visual-refinement，比较这两个镜头正常播放时的区别。只读，不重拍。」
-
 - 现场问题　「$ta-validation 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
 - 预算争议　「用 $ta-benchmark 复核这组对照能否支持整帧达标的结论。」
 
@@ -121,7 +121,7 @@ node manage.cjs update
 - 在目标项目中使用技能。示例请求为「用 $show-my-work 从现有基准分出两条路线，对比后留下证据和可继续的位置」。
 - [命令](skills/show-my-work/references/commands.md) · [文件约定](skills/show-my-work/references/conventions.md) · [工作示例](skills/show-my-work/references/examples.md)
 - 无需 npm 安装依赖。运行 `node --test tests/portable.test.cjs` 检查引用、安装保护与性能计算。另用 `node skills/show-my-work/scripts/verify.cjs` 在临时目录运行回归。
-- 扩充技能时在 `skills/<name>/SKILL.md` 声明同名技能，把其运行时资源放在对应子目录，便于单独分发。
+- 扩充技能时在 `skills/<name>/SKILL.md` 声明同名技能，随目录分发资源和 `agents/openai.yaml`。在 `manage.cjs` 中加入合适的组合或全量清单，以便发现整个目录缺失的情况。
 - 通过 Git 同步项目工作历史时请保留项目中的 `.work/`。离线 HTML 含原始文件，外发前检查内容。
 
 ### 复核与记录

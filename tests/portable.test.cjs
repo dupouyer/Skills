@@ -29,6 +29,8 @@ function workspace(t) {
 
 test('each standalone skill resolves its own resources and section links', () => {
   assert.ok(dirs.length > 0);
+  const catalog = [...read(path.join(repo, 'README.md')).matchAll(/\]\(skills\/([^/)]+)\/SKILL\.md\)/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(catalog)].sort(), [...dirs].sort());
   for (const name of dirs) {
     const folder = path.join(src, name);
     const body = read(path.join(folder, 'SKILL.md'));
@@ -89,6 +91,23 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   cli(['doctor', '--profile', 'core']);
   cli(['uninstall', '--profile', 'all']);
   assert.deepEqual(fs.readdirSync(root), []);
+});
+
+test('full checks and installs report missing packages, entry points and policies before linking', t => {
+  const { home, root, cli } = workspace(t);
+  for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml'].entries()) {
+    const copy = path.join(home, 'incomplete-' + i);
+    fs.mkdirSync(copy);
+    fs.copyFileSync(path.join(repo, 'manage.cjs'), path.join(copy, 'manage.cjs'));
+    fs.cpSync(src, path.join(copy, 'skills'), {
+      recursive: true, filter: file => file !== path.join(src, missing)
+    });
+    for (const args of [['doctor'], ['status'], ['install', '--profile', 'all']]) {
+      assert.ok(cli(args, 1, copy).includes(missing), missing);
+      assert.equal(fs.existsSync(root), false);
+    }
+    cli(['status', '--profile', 'core'], 0, copy);
+  }
 });
 
 test('preflight preserves a local directory, foreign link and dangling link', t => {
