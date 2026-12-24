@@ -21,3 +21,11 @@
 多个缓存策略都没有改善交互延迟，它们都假定时间花在重复计算上。先查一次端到端耗时。若主要时间花在首屏传输，转查传输路径。若只测到了热启动，先补冷启动证据，暂时保留原方案。
 
 这种做法借鉴 [pstack 的 attack-the-premise](https://github.com/backnotprop/pstack#principles)。若问题已有可复现的单点根因，修复后验证即可。
+
+## 架构争议由什么裁决
+
+假设工具可以把颜色存到共享样式，也可以为每个对象保存副本。共享方案可能让局部编辑影响邻居，独立副本可能让批量换肤漏掉旧对象。先查产品是否承诺独立编辑和统一更新。把最可能改变决定的操作放到同一组对象上，观察编辑后、换肤后和重开后的实际值。如果只有统一更新的需求，不必为了假设中的局部编辑增加覆盖层。
+
+沿真实调用方查影响范围。多个检查都复用同一份内存状态，就可能同时漏掉序列化错误。让一项检查从旧文件重新打开，比在同一视图里再看一次更有区分力。风险是待检验的预测，证据足够后再判定会破坏谁的工作。
+
+此例借鉴 Lauren Tan 的 [architect](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills/architect) 和 [blast-radius](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills/blast-radius)，见 [MIT 许可](../NOTICE.txt)。

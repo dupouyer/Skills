@@ -65,6 +65,12 @@ n 个二水平因素、一套固定的其他背景：
 - Agent 工作流：目标清晰度×探索权限。先确定客观任务及归档产出，固定模型、预算、工具和初始资料；联合测试，按任务难度分块，比较结果与反例而不以步骤数当效果，不能由一次成功推断普适性。
 - 大面积纹理：微观重复相关性低不等于宏观分布无重复。看到远景暗斑时增加与尺度对应的评价维度，用相同候选重测原指标和新指标，避免只优化当前代理指标。
 
+## 当先后顺序也能解释差异
+
+例如按先旧后新的顺序测量，第二次更快。既可能来自新实现，也可能是第一次加载填充了缓存。若判断稳态性能，先让两者都达到对应的稳态，在相近的时间块内交替比较，交换先后顺序。若判断首次使用体验，则要让两者从等价的冷状态开始。两种问题需要不同的基准。
+
+若无论版本如何总是第二次更快，先查顺序效应。保留每一对读数和实际完成的工作量，避免只报告各自跑得最快的一次。这个对照参考 Lauren Tan 的 [benchmark-checklist](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills/benchmark-checklist)，见 [MIT 许可](../NOTICE.txt)。
+
 ## 参考
 
 - [NIST/SEMATECH — Exploring First Order Interactions](https://www.itl.nist.gov/div898/handbook/ppc/section4/ppc423.htm)
