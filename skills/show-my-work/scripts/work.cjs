@@ -42,6 +42,7 @@ function init(kind,slug,title){
  put(j(dir,'index.md'),prompt+'\n');
  put(j(dir,'board','index.md'),'暂无公告。\n');
  put(j(dir,'board','requirements.md'),'# '+(title||slug)+'\n\n'+prompt+'\n');
+ for(const name of ['AGENTS.md','GLOSSARY.md'])put(j(dir,name),fs.readFileSync(j(skill,'templates',name)));
  V.init(dir);
  console.log('INIT',id,kind)
 }

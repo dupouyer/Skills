@@ -10,7 +10,19 @@ const load=n=>JSON.parse(fs.readFileSync(f('.work',n+'.json'),'utf8'));
 const versions=()=>load('manifest').versions;
 try{
  run(['init','bugfix','check','切换目标']);
+ const guides=['AGENTS.md','GLOSSARY.md'];
+ for(const name of guides){
+  assert.equal(fs.readFileSync(f(name),'utf8'),fs.readFileSync(path.join(__dirname,'..','templates',name),'utf8'));
+  fs.appendFileSync(f(name),'本地约定\n');
+ }
  run(['init','bugfix','check'],/already exists/);
+ run(['status',id]);
+ for(const name of guides){
+  assert(fs.readFileSync(f(name),'utf8').endsWith('本地约定\n'));
+  fs.unlinkSync(f(name)); // Simulate a legacy Work in the temporary fixture.
+ }
+ run(['status',id]);run(['check',id]);
+ for(const name of guides)assert(!fs.existsSync(f(name)));
  run(['build']);assert.equal(versions().length,0);
  const req=f('board','requirements.md');
  const a='# 封路\n\n清除旧路线。\n',b=a+'\n## 改选目标\n\n同侧仍然可达。\n';

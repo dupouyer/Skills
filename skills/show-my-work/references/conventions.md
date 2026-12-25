@@ -4,6 +4,8 @@
 
 | 相对 Work 的路径 | 用途 |
 |---|---|
+| AGENTS.md | 接手先读。记录本 Work 的协作约定、对比机位和呈现方式，链接 benchmarks/ 下的配置或参考图 |
+| GLOSSARY.md | 接着读。只收本 Work 的领域词、定义和必要的旧称 |
 | index.md | 简介和工作边界 |
 | _work.yaml | 标题、类型、可选的 start 节点、accent 颜色和默认视图 |
 | board/requirements.md | 现行需求，用普通 Markdown |

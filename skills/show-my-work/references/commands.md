@@ -11,7 +11,7 @@ work init research grass "短草材质"
 work status 001-grass
 ```
 
-使用 init 输出的实际 ID。类型为 research、feature、bugfix 或 general。先编辑目标和 board/requirements.md，再创建第一条记录。
+使用 init 输出的实际 ID。类型为 research、feature、bugfix 或 general。初始化会创建 AGENTS.md 和 GLOSSARY.md。新建或接手时先依次读这两个文件，再查看目标和 board/requirements.md。新建时明确目标和需求后再创建第一条记录。
 
 ```sh
 work node 001-grass - "基准"
