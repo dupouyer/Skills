@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visual Evaluation Design"
+  short_description: "从视觉目标构造评价函数，派独立子 Agent 寻找会导致误判的反例"
+  default_prompt: "用 $visual-evaluation-design 为这次视觉选型构造评价函数，派独立子 Agent 挑战它，说明哪些判断有证据支持。"
+policy:
+  allow_implicit_invocation: false

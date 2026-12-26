@@ -74,6 +74,8 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   assert.equal(fs.existsSync(root), false);
   cli(['install', '--profile', 'ta']);
   cli(['doctor', '--profile', 'research']);
+  assert.match(cli(['status', '--profile', 'research']), /LINKED .*visual-evaluation-design/);
+  assert.match(read(path.join(root, 'visual-evaluation-design', 'agents', 'openai.yaml')), /allow_implicit_invocation: false/);
   assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
   cli(['install', '--profile', 'harness']);
   cli(['install', '--profile', 'knowledge']);
@@ -114,6 +116,7 @@ test('knowledge profile stays explicit, standalone, and separate from user data'
 test('full checks and installs report missing packages, entry points and policies before linking', t => {
   const { home, root, cli } = workspace(t);
   for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml',
+    'visual-evaluation-design/references/challenger.md',
     'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {
     const copy = path.join(home, 'incomplete-' + i);
     fs.mkdirSync(copy);

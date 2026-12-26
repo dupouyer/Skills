@@ -26,6 +26,7 @@
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
+| [visual-evaluation-design](skills/visual-evaluation-design/SKILL.md) | 从视觉目标构造评价函数，派独立子 Agent 找出可能导致选错方案或误判达标的反例。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 从现象或假设出发，设计能区分解释的实验，判断如何调整研究方向。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
 | [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
@@ -35,7 +36,7 @@
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
-Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement`、`model-driven-experiment-design`、`llm-wiki` 和 `agent-coach` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement`、`visual-evaluation-design`、`model-driven-experiment-design`、`llm-wiki` 和 `agent-coach` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
 
 `task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
 
@@ -59,6 +60,7 @@ Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill
 
 - 「用 $distill-skill 看这篇分享，找出会改变下一次决策的经验，检查现有技能后按需更新。」[提炼示例](skills/distill-skill/references/examples.md)
 - 「用 $visual-refinement 看这段镜头，优先改善正常播放中最明显的问题，保留原有风格。」[视觉判断案例](skills/visual-refinement/references/decisions.md)
+- 「用 $visual-evaluation-design 判断哪个版本更接近参考。构造评价函数，并派独立子 Agent 挑战它，看看什么情况会选错。」[挑战者任务](skills/visual-evaluation-design/references/challenger.md)
 - 「用 $model-driven-experiment-design 判断这两个参数能否分开调，先推导，再看已有数据能支持什么结论。」[实验方法](skills/model-driven-experiment-design/references/experiment-methods.md)
 
 ## 第一次使用
@@ -77,7 +79,7 @@ node manage.cjs doctor --profile ta
 | 组合 | 内容 |
 | --- | --- |
 | `core` | task-intake、engineering-judgment、restate、show-my-work |
-| `research` | core 加实验设计与视觉打磨 |
+| `research` | core 加实验设计、视觉打磨与视觉评价函数设计 |
 | `ta` | research 加五个 TA 技能 |
 | `harness` | core 加 work-review、harness-engineering 和 distill-skill |
 | `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
