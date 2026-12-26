@@ -26,7 +26,7 @@
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
-| [visual-verification](skills/visual-verification/SKILL.md) | 视觉验证。用实际画面判断人的视觉目标是否达到，检验判据能否发现重要退化。 |
+| [visual-verification](skills/visual-verification/SKILL.md) | 设计并执行视觉验证，判断画面是否符合预期，检验评价方法能否识别影响观感的差异。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 找能区分不同解释的对照，判断贡献、交互和归因的限度。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
 | [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
