@@ -9,6 +9,7 @@
 | Skill | 什么时候用 |
 | --- | --- |
 | [ta-research-lead](skills/ta-research-lead/SKILL.md) | 需要确定技术美术研究方向、权衡方案或判断何时交审。 |
+| [ta-appearance-fitting](skills/ta-appearance-fitting/SKILL.md) | 从高质量参考中选择值得拟合的外观变化，判断哪些机制需要保留。 |
 | [ta-prototype](skills/ta-prototype/SKILL.md) | 探索一种表现或制作方式，验证设想或比较方案。 |
 | [ta-validation](skills/ta-validation/SKILL.md) | 验证目标环境中的实际效果，查明交付差异和风险。 |
 | [ta-benchmark](skills/ta-benchmark/SKILL.md) | 设计或复核性能测量，判断瓶颈、实际收益和质量代价。 |
@@ -77,7 +78,7 @@ node manage.cjs doctor --profile ta
 | --- | --- |
 | `core` | task-intake、engineering-judgment、restate、show-my-work |
 | `research` | core 加实验设计与视觉打磨 |
-| `ta` | research 加四个 TA 技能 |
+| `ta` | research 加五个 TA 技能 |
 | `harness` | core 加 work-review、harness-engineering 和 distill-skill |
 | `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
 | `all` | 全部个人技能，含可选的 catch-up。不会安装外部依赖。 |
@@ -116,6 +117,7 @@ node manage.cjs doctor --profile harness
 
 - 只读接手示例　「$ta-research-lead 只讨论。查项目记录，说明接受了哪一版、什么证据会让你改选，以及还有哪些结论无法核实。」
 - 有真实片段时　「$ta-research-lead 配合 $visual-refinement，比较这两个镜头正常播放时的区别。只读，不重拍。」
+- 外观拟合　「用 $ta-appearance-fitting 分析同一材质的离线参考和实时基线。哪些变化可以补偿，哪些需要保留几何？只讨论。」[判断示例](skills/ta-appearance-fitting/references/choices.md)
 - 现场问题　「$ta-validation 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
 - 预算争议　「用 $ta-benchmark 复核这组对照能否支持整帧达标的结论。」
 

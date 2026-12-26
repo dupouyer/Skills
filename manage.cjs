@@ -17,7 +17,7 @@ const research = [...core, 'model-driven-experiment-design', 'visual-refinement'
 const profiles = {
   core, research,
   knowledge: ['llm-wiki', 'agent-coach'],
-  ta: [...research, 'ta-research-lead', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
+  ta: [...research, 'ta-research-lead', 'ta-appearance-fitting', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
   harness: [...core, 'work-review', 'harness-engineering', 'distill-skill']
 };
 const required = new Set([...Object.values(profiles).flat(), 'catch-up']);
@@ -35,6 +35,7 @@ function checkSource(name) {
   if (!stat(dir)?.isDirectory()) throw Error('Missing or redirected skill directory: ' + name);
   if (!stat(path.join(dir, 'SKILL.md'))?.isFile()) throw Error('Missing skill entry: ' + name + '/SKILL.md');
   const resources = {
+    'ta-appearance-fitting': ['references/choices.md'],
     'llm-wiki': ['scripts/wiki.py', 'templates/domain.md', 'references/conflict.md', 'references/tool.md'],
     'agent-coach': ['references/replay.md', 'references/follow-up.md']
   };
