@@ -75,7 +75,6 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   cli(['install', '--profile', 'ta']);
   cli(['doctor', '--profile', 'research']);
   assert.match(cli(['status', '--profile', 'research']), /LINKED .*visual-evaluation-design/);
-  assert.match(read(path.join(root, 'visual-evaluation-design', 'agents', 'openai.yaml')), /allow_implicit_invocation: false/);
   assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
   cli(['install', '--profile', 'harness']);
   cli(['install', '--profile', 'knowledge']);
@@ -95,6 +94,29 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   cli(['doctor', '--profile', 'core']);
   cli(['uninstall', '--profile', 'all']);
   assert.deepEqual(fs.readdirSync(root), []);
+});
+
+test('TA lead stays explicit and its methods are available to each other', t => {
+  const { root, cli } = workspace(t);
+  const lead = 'ta-research-lead';
+  const entry = name => read(path.join(root, name, 'SKILL.md'));
+  const policy = name => read(path.join(root, name, 'agents', 'openai.yaml'));
+  cli(['install', lead]);
+  assert.deepEqual(fs.readdirSync(root), [lead]);
+  assert.match(policy(lead), /^  allow_implicit_invocation: false$/m);
+
+  cli(['install', '--profile', 'ta']);
+  const methods = ['task-intake', 'engineering-judgment', 'ta-appearance-fitting', 'ta-prototype',
+    'model-driven-experiment-design', 'visual-evaluation-design', 'visual-refinement', 'ta-validation', 'ta-benchmark'];
+  for (const name of methods) {
+    assert.ok(entry(lead).includes('`' + name + '`'), 'missing lead route: ' + name);
+    assert.equal(entry(name).match(/^name: (.+)$/m)?.[1], name);
+    assert.doesNotMatch(entry(name), /^disable-model-invocation:\s*true/m, name);
+    assert.match(policy(name), /^  allow_implicit_invocation: true$/m, name);
+  }
+  for (const name of ['ta-prototype', 'model-driven-experiment-design']) {
+    assert.ok(entry('visual-evaluation-design').includes('`' + name + '`'), 'missing evaluation route: ' + name);
+  }
 });
 
 test('knowledge profile stays explicit, standalone, and separate from user data', t => {

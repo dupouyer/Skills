@@ -1,6 +1,6 @@
 interface:
   display_name: "TA Research Lead"
-  short_description: "权衡画面效果、制作成本和平台限制，选择值得探索的技术方向"
-  default_prompt: "用 $ta-research-lead 主持这项研究，根据目标自主选择方向和验证方法，说明什么证据会改变你的判断。"
+  short_description: "按任务选用研究方法，权衡画面效果、制作成本和平台限制"
+  default_prompt: "用 $ta-research-lead 主持这项研究，自行选择并使用需要的技能，说明什么证据会改变你的判断。"
 policy:
   allow_implicit_invocation: false

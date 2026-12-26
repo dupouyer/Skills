@@ -3,4 +3,4 @@ interface:
   short_description: "核实画面、资产或工具在目标环境中的实际效果，定位差异并界定风险"
   default_prompt: "用 $ta-validation 核查目标环境中的实际结果，按现有授权选择验证方法，说明结论和证据范围。"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
