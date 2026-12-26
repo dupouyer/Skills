@@ -13,7 +13,7 @@ const real = file => fs.realpathSync.native(file);
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
 
 const core = ['task-intake', 'engineering-judgment', 'restate', 'show-my-work'];
-const research = [...core, 'model-driven-experiment-design', 'visual-refinement', 'visual-evaluation-design'];
+const research = [...core, 'model-driven-experiment-design', 'visual-refinement', 'visual-verification'];
 const profiles = {
   core, research,
   knowledge: ['llm-wiki', 'agent-coach'],
@@ -36,7 +36,7 @@ function checkSource(name) {
   if (!stat(path.join(dir, 'SKILL.md'))?.isFile()) throw Error('Missing skill entry: ' + name + '/SKILL.md');
   const resources = {
     'ta-appearance-fitting': ['references/choices.md'],
-    'visual-evaluation-design': ['references/challenger.md'],
+    'visual-verification': ['references/challenger.md'],
     'llm-wiki': ['scripts/wiki.py', 'templates/domain.md', 'references/conflict.md', 'references/tool.md'],
     'agent-coach': ['references/replay.md', 'references/follow-up.md']
   };

@@ -74,7 +74,7 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   assert.equal(fs.existsSync(root), false);
   cli(['install', '--profile', 'ta']);
   cli(['doctor', '--profile', 'research']);
-  assert.match(cli(['status', '--profile', 'research']), /LINKED .*visual-evaluation-design/);
+  assert.match(cli(['status', '--profile', 'research']), /LINKED .*visual-verification/);
   assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
   cli(['install', '--profile', 'harness']);
   cli(['install', '--profile', 'knowledge']);
@@ -107,7 +107,7 @@ test('TA lead stays explicit and its methods are available to each other', t => 
 
   cli(['install', '--profile', 'ta']);
   const methods = ['task-intake', 'engineering-judgment', 'ta-appearance-fitting', 'ta-prototype',
-    'model-driven-experiment-design', 'visual-evaluation-design', 'visual-refinement', 'ta-validation', 'ta-benchmark'];
+    'model-driven-experiment-design', 'visual-verification', 'visual-refinement', 'ta-validation', 'ta-benchmark'];
   for (const name of methods) {
     assert.ok(entry(lead).includes('`' + name + '`'), 'missing lead route: ' + name);
     assert.equal(entry(name).match(/^name: (.+)$/m)?.[1], name);
@@ -115,7 +115,7 @@ test('TA lead stays explicit and its methods are available to each other', t => 
     assert.match(policy(name), /^  allow_implicit_invocation: true$/m, name);
   }
   for (const name of ['ta-prototype', 'model-driven-experiment-design']) {
-    assert.ok(entry('visual-evaluation-design').includes('`' + name + '`'), 'missing evaluation route: ' + name);
+    assert.ok(entry('visual-verification').includes('`' + name + '`'), 'missing visual verification route: ' + name);
   }
 });
 
@@ -138,7 +138,7 @@ test('knowledge profile stays explicit, standalone, and separate from user data'
 test('full checks and installs report missing packages, entry points and policies before linking', t => {
   const { home, root, cli } = workspace(t);
   for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml',
-    'visual-evaluation-design/references/challenger.md',
+    'visual-verification/references/challenger.md',
     'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {
     const copy = path.join(home, 'incomplete-' + i);
     fs.mkdirSync(copy);

@@ -11,7 +11,7 @@
 | [ta-research-lead](skills/ta-research-lead/SKILL.md) | 技术美术研究入口。按问题自主选用方法，权衡方案，判断何时交审。 |
 | [ta-appearance-fitting](skills/ta-appearance-fitting/SKILL.md) | 从高质量参考中选择值得拟合的外观变化，判断哪些机制需要保留。 |
 | [ta-prototype](skills/ta-prototype/SKILL.md) | 需要能观察或操作的样品，判断怎样搭建、哪些行为必须保留。 |
-| [ta-validation](skills/ta-validation/SKILL.md) | 验证目标环境中的实际效果，查明交付差异和风险。 |
+| [ta-validation](skills/ta-validation/SKILL.md) | 生产验证。确认目标工程实际用了哪些资源和执行路径，查明改动在哪一步失效。 |
 | [ta-benchmark](skills/ta-benchmark/SKILL.md) | 设计或复核性能测量，判断瓶颈、实际收益和质量代价。 |
 
 ## 通用方法
@@ -26,7 +26,7 @@
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
-| [visual-evaluation-design](skills/visual-evaluation-design/SKILL.md) | 视觉验证。用实际画面核对目标效果和应保留的特征，提供可复核的对照。 |
+| [visual-verification](skills/visual-verification/SKILL.md) | 视觉验证。用实际画面判断人的视觉目标是否达到，检验判据能否发现重要退化。 |
 | [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 找能区分不同解释的对照，判断贡献、交互和归因的限度。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
 | [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
@@ -66,7 +66,7 @@
 
 - 「用 $distill-skill 看这篇分享，找出会改变下一次决策的经验，检查现有技能后按需更新。」[提炼示例](skills/distill-skill/references/examples.md)
 - 「用 $visual-refinement 看这段镜头，优先改善正常播放中最明显的问题，保留原有风格。」[视觉判断案例](skills/visual-refinement/references/decisions.md)
-- 「用 $visual-evaluation-design 验证这版材质能否替换原版。给我能直接看的对照，说明哪些镜头下看得出差异。」[视觉验证](skills/visual-evaluation-design/SKILL.md)
+- 「用 $visual-verification 验证这版材质能否替换原版。给我能直接看的对照，说明哪些镜头下看得出差异。」[视觉验证](skills/visual-verification/SKILL.md)
 - 「用 $model-driven-experiment-design 判断这两个参数能否分开调，先推导，再看已有数据能支持什么结论。」[实验方法](skills/model-driven-experiment-design/references/experiment-methods.md)
 
 ## 第一次使用
