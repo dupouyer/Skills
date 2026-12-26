@@ -118,6 +118,7 @@ node manage.cjs doctor --profile harness
 `LINKED` 只表示链接到本仓库。到目标项目新开会话，核对实际读取的入口。点名主持不会自动启用其他显式技能、继承旧会话权限或加载项目私有工具。
 
 - 只读接手示例　「$ta-research-lead 只讨论。查项目记录，说明接受了哪一版、什么证据会让你改选，以及还有哪些结论无法核实。」
+- 视觉选型　「$ta-research-lead 配合 $visual-evaluation-design 判断这版材质能否替换原版。指标更好，转动镜头却有些不对。允许搭建对照并委派独立子 Agent 挑战评价方案。」
 - 有真实片段时　「$ta-research-lead 配合 $visual-refinement，比较这两个镜头正常播放时的区别。只读，不重拍。」
 - 外观拟合　「用 $ta-appearance-fitting 分析同一材质的离线参考和实时基线。哪些变化可以补偿，哪些需要保留几何？只讨论。」[判断示例](skills/ta-appearance-fitting/references/choices.md)
 - 现场问题　「$ta-validation 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
