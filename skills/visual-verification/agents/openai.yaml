@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visual Verification"
+  short_description: "设计并执行视觉验证，判断画面是否达标、评价方法是否可靠"
+  default_prompt: "用 $visual-verification 验证这版画面是否达到目标。检查现有判据会不会选错，给我能复核关键差异的画面和判断依据。"
+policy:
+  allow_implicit_invocation: true

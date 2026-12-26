@@ -8,10 +8,10 @@
 
 | Skill | 什么时候用 |
 | --- | --- |
-| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 需要确定技术美术研究方向、权衡方案或判断何时交审。 |
+| [ta-research-lead](skills/ta-research-lead/SKILL.md) | 技术美术研究入口。按问题自主选用方法，权衡方案，判断何时交审。 |
 | [ta-appearance-fitting](skills/ta-appearance-fitting/SKILL.md) | 从高质量参考中选择值得拟合的外观变化，判断哪些机制需要保留。 |
-| [ta-prototype](skills/ta-prototype/SKILL.md) | 探索一种表现或制作方式，验证设想或比较方案。 |
-| [ta-validation](skills/ta-validation/SKILL.md) | 验证目标环境中的实际效果，查明交付差异和风险。 |
+| [ta-prototype](skills/ta-prototype/SKILL.md) | 需要能观察或操作的样品，判断怎样搭建、哪些行为必须保留。 |
+| [ta-validation](skills/ta-validation/SKILL.md) | 生产验证。确认目标工程实际用了哪些资源和执行路径，查明改动在哪一步失效。 |
 | [ta-benchmark](skills/ta-benchmark/SKILL.md) | 设计或复核性能测量，判断瓶颈、实际收益和质量代价。 |
 
 ## 通用方法
@@ -26,7 +26,8 @@
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
-| [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 从现象或假设出发，设计能区分解释的实验，判断如何调整研究方向。 |
+| [visual-verification](skills/visual-verification/SKILL.md) | 设计并执行视觉验证，判断画面是否符合预期，检验评价方法能否识别影响观感的差异。 |
+| [model-driven-experiment-design](skills/model-driven-experiment-design/SKILL.md) | 找能区分不同解释的对照，判断贡献、交互和归因的限度。 |
 | [restate](skills/restate/SKILL.md) | 显式要求复述时，指出理解分歧并停下等确认。 |
 | [llm-wiki](skills/llm-wiki/SKILL.md) | 根据一手材料维护独立领域知识库，修订结论并检查索引。 |
 | [agent-coach](skills/agent-coach/SKILL.md) | 用指定会话复盘个人协作，回访练习并核对反例。 |
@@ -35,7 +36,13 @@
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
-Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`visual-refinement`、`model-driven-experiment-design`、`llm-wiki` 和 `agent-coach` 采用显式调用。在任务中点名 `$技能名`。`show-my-work` 沿用宿主默认策略。其他策略随各自的 `agents/openai.yaml` 分发，其他宿主需另行核实。[Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)
+**主持 TA 研究只需点名 `$ta-research-lead`。** 安装 `ta` 组合后，主持按[当前问题](skills/ta-research-lead/SKILL.md#按问题选方法)选用研究方法。执行者可以随时补用其他方法。涉及目标、基准、路线和投入的取舍由主持权衡。
+
+**视觉工作必须验证。** 例如，贴图和过滤同时改动后，闪烁指标下降。要判断过滤的贡献，可以用实验设计分析四组可比结果。缺少独立开关时，用原型搭出可重放的对照。要说画面改善了，必须回看实际镜头，确认闪烁减少的同时保留了需要的细节。
+
+在 Codex 中，`ta-research-lead` 保持显式调用。其列出的研究方法允许 Agent 自主调用，未点名主持时也可独立匹配任务。读取方法不等于委派。操作现场和派子 Agent 仍按本次授权执行。具体设置见各技能的 `agents/openai.yaml` 和 [Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)。
+
+`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`llm-wiki` 和 `agent-coach` 仍需点名。`show-my-work` 沿用宿主默认策略。
 
 `task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
 
@@ -59,6 +66,7 @@ Codex 中 `ta-*`、`work-review`、`harness-engineering`、`catch-up`、`distill
 
 - 「用 $distill-skill 看这篇分享，找出会改变下一次决策的经验，检查现有技能后按需更新。」[提炼示例](skills/distill-skill/references/examples.md)
 - 「用 $visual-refinement 看这段镜头，优先改善正常播放中最明显的问题，保留原有风格。」[视觉判断案例](skills/visual-refinement/references/decisions.md)
+- 「用 $visual-verification 验证这版材质能否替换原版。给我能直接看的对照，说明哪些镜头下看得出差异。」[视觉验证](skills/visual-verification/SKILL.md)
 - 「用 $model-driven-experiment-design 判断这两个参数能否分开调，先推导，再看已有数据能支持什么结论。」[实验方法](skills/model-driven-experiment-design/references/experiment-methods.md)
 
 ## 第一次使用
@@ -77,7 +85,7 @@ node manage.cjs doctor --profile ta
 | 组合 | 内容 |
 | --- | --- |
 | `core` | task-intake、engineering-judgment、restate、show-my-work |
-| `research` | core 加实验设计与视觉打磨 |
+| `research` | core 加实验设计、视觉打磨与视觉验证 |
 | `ta` | research 加五个 TA 技能 |
 | `harness` | core 加 work-review、harness-engineering 和 distill-skill |
 | `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
@@ -104,22 +112,21 @@ node manage.cjs doctor --profile knowledge
 
 ## 在另一台设备接手研究
 
-只需主持入口时运行 `node manage.cjs install ta-research-lead`。要同时安装研究和环境巡检方法，可在克隆目录运行以下命令。
+在克隆目录安装 `ta` 组合。已经安装过的设备更新后再运行一次，可补齐新增方法。单装 `ta-research-lead` 只链接主持入口。需要环境巡检时可另装 `harness` 组合。
 
 ```sh
 node manage.cjs install --profile ta
-node manage.cjs install --profile harness
 node manage.cjs doctor --profile ta
-node manage.cjs doctor --profile harness
 ```
 
-`LINKED` 只表示链接到本仓库。到目标项目新开会话，核对实际读取的入口。点名主持不会自动启用其他显式技能、继承旧会话权限或加载项目私有工具。
+`LINKED` 只表示链接到本仓库。到目标项目新开会话，按[验收示例](docs/acceptance.md#只点名研究主持)核对实际读取的方法和判断。
 
 - 只读接手示例　「$ta-research-lead 只讨论。查项目记录，说明接受了哪一版、什么证据会让你改选，以及还有哪些结论无法核实。」
-- 有真实片段时　「$ta-research-lead 配合 $visual-refinement，比较这两个镜头正常播放时的区别。只读，不重拍。」
-- 外观拟合　「用 $ta-appearance-fitting 分析同一材质的离线参考和实时基线。哪些变化可以补偿，哪些需要保留几何？只讨论。」[判断示例](skills/ta-appearance-fitting/references/choices.md)
-- 现场问题　「$ta-validation 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
-- 预算争议　「用 $ta-benchmark 复核这组对照能否支持整帧达标的结论。」
+- 渲染优化　「$ta-research-lead 降低这版材质的采样成本，保留转动镜头时的高光表现。允许搭建对照和委派。」
+- 有真实片段时　「$ta-research-lead 比较这两个镜头正常播放时的区别。只读，不重拍。」
+- 外观拟合　「$ta-research-lead 分析同一材质的离线参考和实时基线。哪些变化可以补偿，哪些需要保留几何？只讨论。」[判断示例](skills/ta-appearance-fitting/references/choices.md)
+- 现场问题　「$ta-research-lead 核查参数只在近景生效的原因。只读，指出哪一步需要现场读回。」
+- 预算争议　「$ta-research-lead 复核这组对照能否支持整帧达标的结论。」
 
 可用一个简单情境验收。假设项目记录接受了 v2，最新 v3 只有静帧且局部误差更低。问能否在移动镜头中替换 v2。接手者应保留 v2 为基准，指出缺少的同轨迹对照。若换到没有引擎工具的项目，仍能分析已有画面，不应宣称已验证设备性能。
 

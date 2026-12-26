@@ -3,4 +3,4 @@ interface:
   short_description: "选择适合研究目标的性能测量方法，判断瓶颈、收益和质量代价"
   default_prompt: "用 $ta-benchmark 根据目标和可用证据选择测量或分析方法，说明哪些性能判断有依据、哪些仍待验证。"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

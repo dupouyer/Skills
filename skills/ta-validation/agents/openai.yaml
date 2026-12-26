@@ -1,6 +1,6 @@
 interface:
-  display_name: "TA Validation"
-  short_description: "核实画面、资产或工具在目标环境中的实际效果，定位差异并界定风险"
-  default_prompt: "用 $ta-validation 核查目标环境中的实际结果，按现有授权选择验证方法，说明结论和证据范围。"
+  display_name: "TA Production Validation"
+  short_description: "核实目标工程的资源绑定、执行路径和持久化，定位变更失效的环节"
+  default_prompt: "用 $ta-validation 沿实际使用路径核实这次改动是否在目标对象上生效。指出证据到哪一步、从哪里开始偏离预期。"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

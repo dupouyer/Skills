@@ -1,6 +1,6 @@
 interface:
   display_name: "TA Prototype"
-  short_description: "用原型探索画面与制作方式，检验设想，判断下一步值得尝试什么"
+  short_description: "复用或搭建可观察、可操作的样品，判断哪些行为必须保留"
   default_prompt: "用 $ta-prototype 围绕这次的目标选择原型形式，说明能从中观察到什么、还需要哪些证据。"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

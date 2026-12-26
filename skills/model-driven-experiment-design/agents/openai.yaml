@@ -3,4 +3,4 @@ interface:
   short_description: "结合机制推导和实际观察设计实验，检验解释并判断因素间的相互影响"
   default_prompt: "用 $model-driven-experiment-design 从这次的问题出发设计实验，说明怎样的观察能区分不同解释或改变选择。"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
