@@ -8,6 +8,7 @@
 
 | Skill | 什么时候用 |
 | --- | --- |
+| [ta-developer](skills/ta-developer/SKILL.md) | 在现有工程接入功能、排查故障、重构或优化，验证实际效果和旧行为。 |
 | [ta-research-lead](skills/ta-research-lead/SKILL.md) | 技术美术研究入口。按问题自主选用方法，权衡方案，判断何时交审。 |
 | [ta-appearance-fitting](skills/ta-appearance-fitting/SKILL.md) | 从高质量参考中选择值得拟合的外观变化，判断哪些机制需要保留。 |
 | [ta-prototype](skills/ta-prototype/SKILL.md) | 需要能观察或操作的样品，判断怎样搭建、哪些行为必须保留。 |

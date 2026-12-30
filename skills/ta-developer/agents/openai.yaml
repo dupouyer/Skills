@@ -1,0 +1,6 @@
+interface:
+  display_name: "TA Developer"
+  short_description: "开发技术美术功能，排查画面和工具故障，验证工程接入与已有行为"
+  default_prompt: "用 $ta-developer 处理这项工程任务，核对现有实现、改动范围和实际生效的证据。"
+policy:
+  allow_implicit_invocation: true
