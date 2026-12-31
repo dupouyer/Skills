@@ -139,6 +139,7 @@ test('full checks and installs report missing packages, entry points and policie
   const { home, root, cli } = workspace(t);
   for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml',
     'visual-verification/references/observation-methods.md',
+    'visual-verification/references/evaluator-construction.md',
     'visual-verification/references/evaluation-validity.md',
     'visual-verification/references/challenger.md',
     'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {

@@ -37,7 +37,8 @@ function checkSource(name) {
   const resources = {
     'ta-appearance-fitting': ['references/choices.md'],
     'visual-verification': [
-      'references/observation-methods.md', 'references/evaluation-validity.md', 'references/challenger.md'
+      'references/observation-methods.md', 'references/evaluator-construction.md',
+      'references/evaluation-validity.md', 'references/challenger.md'
     ],
     'llm-wiki': ['scripts/wiki.py', 'templates/domain.md', 'references/conflict.md', 'references/tool.md'],
     'agent-coach': ['references/replay.md', 'references/follow-up.md']
