@@ -23,6 +23,7 @@ const appSource=document.currentScript.textContent,styles=document.querySelector
 function exportWork(){
  const pr={...p,timeline:undefined,nodes:p.nodes.slice(0,counts[pi])},blobs={},raw=JSON.stringify(pr);
  for(const [key,data] of Object.entries(DATA.blobs))if(raw.includes('"key":"'+key+'"'))blobs[key]=data;
+ if(Object.keys(blobs).some(key=>key.startsWith('local-')))return notify('含本机素材。核对文件后用 work export ID 路径 --include-local 导出。');
  const contents=JSON.stringify({defaults:DATA.defaults,projects:[pr],blobs,single:true}).replace(/</g,'\\u003c');
  const html='<!doctype html><!--FIELDWORK-GENERATED--><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fieldwork · 工作空间</title><style>'+styles+'</style></head><body><header id="top"></header><main id="screen"></main><dialog id="dialog"></dialog><div role="status" id="toast"></div><script>const DATA='+contents+';<\/script><script>'+appSource+'<\/script></body></html>';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download=pr.id+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -156,20 +157,28 @@ function records(){
  const section=(title,arr)=>arr.length?'<h3>'+title+'</h3>'+arr.map(r=>'<div class="log"><button class="pill" data-brief="'+r.brief+'">'+r.brief+'</button> <b>'+esc(r.title)+'</b><p>'+esc(r.body)+'</p><div class="row wrap">'+(r.nodes||[]).map(id=>'<button class="inline" data-node="'+esc(id)+'">'+esc(lookup(p,id).title)+' ↗</button>').join('')+'</div></div>').join(''):'';
  popup('工作记录','<div class="records"><h3>当前公告</h3><p>'+esc(B.body)+'</p>'+section('讨论',B.discussions)+section('结论',B.decisions)+'<hr>'+imagePanel()+'</div>')
 }
+function workLinks(){
+ if(!DATA.browse||!DATA.defaults.workspaceRoot)return '';
+ const links=p.body.split('\n').filter(row=>/^\[[^\]]+\]\([^)]+\)/.test(row)).map(row=>linkText(row,true));
+ return links.length?'<nav class="row wrap" aria-label="Work">'+links.join(' · ')+'</nav>':''
+}
 function paintBoard(){
  const B=p.board,v=ver(selectedBrief),latest=v.id===cur(),entries=Object.entries(v.rules);
  const linked=p.nodes.filter(x=>x.brief===v.id);
- const choose=[lastNodes[p.id],p.start].find(id=>linked.some(x=>x.id===id))||linked[0]?.id;
+ // A new snapshot may have no nodes. Keep older work reachable without rebinding it.
+ const pool=latest&&!linked.length?p.nodes:linked;
+ const choose=[lastNodes[p.id],p.start].find(id=>pool.some(x=>x.id===id))||pool[0]?.id;
  const back=lastNodes[p.id]===choose;
  $('screen').innerHTML=`<div class="reader">
  <div class="paper"><div class="spread wrap docTools"><div class="row"><strong>需求文档</strong><span>·</span>
  ${latest?'<span>当前 '+versionName(v.id)+'</span>':'<span class="oldVersion">历史 '+versionName(v.id)+'</span><button class="inline" data-brief="'+cur()+'">返回当前版</button>'}
  </div><div class="row"><button class="quiet" data-act="historyPanel">版本历史</button>
- ${choose?`<button class="btn main" data-node="${esc(choose)}">${back?'回到节点':'进入工作区'} ${ico('arrow')}</button>`:''}</div></div>
+ ${choose?`<button class="btn main" data-node="${esc(choose)}">${!linked.length?'浏览已有节点':back?'回到节点':'进入工作区'} ${ico('arrow')}</button>`:''}</div></div>
  <article aria-label="需求文档">
  <h1>${esc(v.headline||v.title)}</h1>
  ${documentBody(v)}
  </article>
+ ${latest?workLinks():''}
  ${entries.length?`<details class="tests"><summary>验收细则</summary>
  ${entries.map(([k,s])=>`<div class="spec"><span>${esc(s)}</span>${linked.some(x=>x.criteria?.includes(k))?'<button class="quiet" data-rule="'+k+'">相关节点 ↗</button>':''}</div>`).join('')}</details>`:''}
  <footer class="docFoot"><div class="spread wrap"><div class="row wrap"><button class="quiet" data-rule="">关联节点</button><button class="quiet" data-act="records">公告与讨论</button></div>
@@ -182,7 +191,7 @@ function paintBoard(){
 function home(){if(DATA.single)return board(0);boardMode=false;
  p=n=null;focus=false;top();document.title='Fieldwork · 工作空间';
  $('screen').innerHTML=`<div class="home"><div class="spread"><div><div class="overline">Work index</div><h1>${esc(DATA.defaults.workspace||'工作空间')}</h1></div><div class="stats"><div><strong>${P.length}</strong> Work</div><div><strong>${counts.reduce((a,b)=>a+b,0)}</strong> 工作节点</div><div><strong>${P.reduce((s,x)=>s+x.nodes.filter(y=>y.draft).length,0)}</strong> 草稿</div></div></div>
- <div class="cards">${P.map((x,i)=>{
+ <div class="cards">${P.length?'':'<p>尚无 Work。用 work init 创建第一项工作，再运行 work build。</p>'}${P.map((x,i)=>{
  const a=x.cover||x.nodes.find(y=>y.cover)?.cover;
  return `<button class="project" data-project="${i}"><div class="cover">${a?'<img alt="" src="'+source(a)+'">':''}<div class="chip">${esc(x.category||x.id)}　 /　${x.nodes.length} 节点　/　需求文档</div></div><div class="pcopy"><div class="spread"><h2>${esc(x.title)}</h2><div class="enter" style="background:${accent(x)}">${ico('open')}</div></div><p>${esc(x.body.split('\n')[0]||x.nodes[0]?.title||"")}</p></div></button>`}).join('')}</div>
  <div class="spread wrap"><h3>节点索引</h3>${seg('filter',{all:'全部',kept:'保留与结论',draft:'草稿'},filter)}</div><div id="results" class="index"></div>
@@ -216,7 +225,7 @@ function drawShell(){
  $('screen').innerHTML=`<div id="workspace" style="--accent:${accent(p)}"><aside class="left"><div class="overline">Work / Board</div>
  ${P.map((x,i)=>`<button data-project="${i}" class="pj ${i===pi?'current':''}"><i style="background:${accent(x)}" class="dot"></i><span class="cut grow">${esc(x.title)}</span><small>${x.nodes.length}</small></button>`).join('')}
  <hr><div class="overline">Nodes / ${p.nodes.length}</div>${p.nodes.map(x=>`<button class="nodeitem ${x===n?'active':''}" data-node="${esc(x.id)}" title="${esc(x.title)}"><span class="id">${esc(x.id)}</span><span class="cut">${esc(x.title)}</span><small>${x.brief}</small></button>`).join('')}
- <div class="grow"></div><div class="note">${esc(p.body.split('\n\n').slice(1).join(' '))}</div></aside>
+ <div class="grow"></div><div class="note">${linkText(p.body.split('\n\n').slice(1).join(' '),true)}</div></aside>
  <div class="center"><div class="spread"><div class="grow"><h2 class="cut"><span class="id">${esc(n.id)}</span>${esc(n.title)}</h2></div><div class="tools">${btn('切换目录','left','left','icononly narrowhide')}${btn('切换记录','right','right','icononly narrowhide')}${btn('专注模式','expand','focus','icononly')}${btn('继续','next','new','main')}</div></div>
  <section class="panel"><nav class="tabs" id="tabs"></nav><div id="body"></div></section><section class="dag" id="dag"></section></div>
  <aside class="right" id="info"></aside></div>`;
@@ -227,13 +236,23 @@ function layout(){
  $('workspace').className='workspace'+(focus||!left?' hideleft':'')+(focus||!right?' hideright':'')+(focus?' focus':'');
  if(!focus)graph()
 }
-function linkText(row){
+function linkText(row,workOnly=false){
  return esc(row).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(raw,title,href)=>{
-  const relative=href.replace(/^\.\//,'').replace(/\/$/,'');
-  const paths=[n.path,p.id].map(k=>esc(k)+'/'+relative);
+  // Local navigation is relative to the Work, including from aggregate and private pages.
+  const base=DATA.single?(p.timeline?'../':''):encodeURIComponent(p.id)+'/';
+  const local=DATA.browse&&DATA.defaults.workspaceRoot;
+  const open=(path,suffix='')=>'<a class="inline" target="_blank" rel="noopener noreferrer" href="'+esc(base+path)+suffix+'">'+title+' ↗</a>';
+  if(local&&/^\.\.\/\.\.\/[\w-]+\/[\w-]+\/$/.test(href))return open(href);
+  // href was HTML-escaped with the row. Match only known files and keep the escaped suffix.
+  const suffix=href.match(/(?:\?|(?<!&)#).*$/)?.[0]||'';
+  const relative=href.slice(0,href.length-suffix.length).replace(/^\.\//,'').replace(/\/$/,'');
+  const paths=(workOnly?[p.id]:[n.path,p.id]).map(k=>esc(k)+'/'+relative);
   const i=views.findIndex(v=>paths.includes(esc(v.path)));
   if(i>=0)return '<button class="inline" data-reveal="'+i+'">'+title+' ↗</button>';
-  const a=[...n.files,...p.files].find(x=>paths.includes(esc(x.path)));
+  const owner=p.nodes.find(x=>x.path&&paths.some(path=>path.startsWith(esc(x.path)+'/')));
+  const a=owner?.files?.find(x=>paths.includes(esc(x.path)))||p.files.find(x=>paths.includes(esc(x.path)));
+  if(owner&&a?.path===owner.path+'/index.md')return '<button class="inline" data-node="'+esc(owner.id)+'">'+title+' ↗</button>';
+  if(local&&a&&a.x==='html')return open(a.path.split('/').slice(1).map(encodeURIComponent).join('/'),suffix);
   return a?'<a class="inline" download="'+esc(a.name)+'" href="'+source(a)+'">'+title+' ↓</a>':raw
  })
 }
@@ -281,7 +300,7 @@ function render(){
  $('tabs').innerHTML=all.map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${tabs[k]}</button>`).join('');
  const box=$('body');box.scrollTop=0;
  if(tab==='files'){
-  const list=(title,files)=>!files.length?'':`<h4>${title} · ${files.length}</h4>${files.map(a=>`<div class="file">${ico('file')}<div class="grow"><div>${esc(a.name)}</div><span class="mono muted">${esc(a.path)}</span></div>${['yaml','json','js','txt','md','csv','ts','py','hlsl','glsl','cjs','html','css'].includes(a.x)?'<button class="btn" data-source="'+a.key+'">查看</button>':''}${down(a)}</div>`).join('')}`;
+  const list=(title,files)=>!files.length?'':`<h4>${title} · ${files.length}</h4>${files.map(a=>`<div class="file">${ico('file')}<div class="grow"><div>${esc(a.name)}</div><span class="mono muted">${esc(a.path)}</span></div>${!a.local&&['yaml','json','js','txt','md','csv','ts','py','hlsl','glsl','cjs','html','css'].includes(a.x)?'<button class="btn" data-source="'+a.key+'">查看</button>':''}${down(a)}</div>`).join('')}`;
   box.innerHTML='<div class="pad">'+(views.length?'<h3>文件如何变成视图</h3>'+views.filter(v=>!['files','report'].includes(group(v))).map(v=>'<button class="file" style="width:100%" data-reveal="'+views.indexOf(v)+'"><span class="grow mono">'+esc(v.path)+'</span><span class="pill">'+esc(v.kind)+'</span>'+ico('arrow')+'</button>').join(''):'')+list('节点文件',n.files)+list('项目共享',p.files)+'</div>';return
  }
  if(tab==='report'){
@@ -296,6 +315,7 @@ function render(){
    st.innerHTML='<iframe title="交互实验" sandbox="allow-scripts"></iframe>';
    const frame=st.firstChild,restoring=state.snapshot;
    frame.onload=()=>{if(restoring)frame.contentWindow.postMessage({type:'fieldwork:restore',value:restoring},'*')};
+   if(a.local){frame.src=source(a);return}
    frame.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; form-action 'none'; base-uri 'none'">`+text(a).replace(/<!doctype html>/i,"");return
  }
  if(v.kind==='chart'){chart(st,a,state);return}
@@ -425,7 +445,7 @@ document.onkeydown=e=>{if($('dialog').open||/INPUT|TEXTAREA|SELECT/.test(e.targe
  if(e.key==='/'){e.preventDefault();search()}if(e.key==='Escape'&&focus){focus=false;layout()}
 };
 function route(){if($('dialog').open&&(!$('fromVer')||!boardMode))$('dialog').close();
- const [key,type,id]=location.hash.slice(1).split('/');let i=P.findIndex(pr=>pr.id===key);
+ const [key,type,id]=location.hash.slice(1).split('/');let i=P.findIndex(pr=>pr.id===key||encodeURIComponent(pr.id)===key);
  if(i<0){if(DATA.single)board(0,null,null,false);else home();return}
  if(type==='board'){if(!boardMode||pi!==i||selectedBrief!==id)board(i,id,null,false)}
  else if(!n||pi!==i||n.id!==id)go(i,id,false)

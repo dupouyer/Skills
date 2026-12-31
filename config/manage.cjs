@@ -103,7 +103,7 @@ function diagnose({ shared, keep, state }) {
   const lines = new Set(shared.split('\n').map(line => line.trim()).filter(Boolean));
   const duplicates = keep.split('\n').filter(line => lines.has(line.trim())).length;
   if (duplicates) console.log('DUPLICATE shared lines in local text:', duplicates);
-  for (const name of ['work-review', 'pr', 'technical-writing', 'unslop']) {
+  for (const name of ['harness-engineering', 'pr', 'technical-writing', 'unslop']) {
     const file = path.join(home, '.agents', 'skills', name, 'SKILL.md');
     if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) console.log('OPTIONAL missing:', name);
   }

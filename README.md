@@ -19,11 +19,10 @@
 
 | Skill | 用途 |
 | --- | --- |
-| [work-review](skills/work-review/SKILL.md) | 显式只读巡检。按工作阶段选择 [pstack 24 条原则](skills/work-review/references/routes.md)，查实际偏差和过度约束。 |
-| [harness-engineering](skills/harness-engineering/SKILL.md) | 定位接手或工具失效的原因，选择改动位置、复验方法和退出条件。 |
+| [harness-engineering](skills/harness-engineering/SKILL.md) | 按设计目标[只读巡检工作](skills/harness-engineering/references/work-review.md)，诊断环境问题，评估改动和退出条件。 |
 | [catch-up](skills/catch-up/SKILL.md) | 只读回顾当前会话，说明离开后的变化和仍待决定的事项。 |
-| [task-intake](skills/task-intake/SKILL.md) | 检查会改变行动的缺口，按需整理可交接的 Prompt。 |
-| [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。 |
+| [task-intake](skills/task-intake/SKILL.md) | 分析需求、建议如何执行和验收，按需整理交接 Prompt。 |
+| [engineering-judgment](skills/engineering-judgment/SKILL.md) | 比较继续、改道和停止的价值，区分筛选与采用的门槛。用深模块原则判断哪些实现值得共用。 |
 | [show-my-work](skills/show-my-work/SKILL.md) | 只读追溯取舍与反馈，或用时间线记录过程，用节点图比较和续接版本。 |
 | [distill-skill](skills/distill-skill/SKILL.md) | 从实践者分享、理论和真实纠偏中提炼判断，决定修订、删减、新建或保持原样。 |
 | [visual-refinement](skills/visual-refinement/SKILL.md) | 探索或打磨视觉风格，用实际画面与交互体验判断取舍。 |
@@ -37,27 +36,29 @@
 
 这是公开仓库。发布通用判断、工具和可独立复现的脱敏示例。项目入口、已接受版本、失败原件和私有时间线留在项目的受控位置。机器路径、账号、凭据和审批留在本机或宿主。提交前检查正文、默认提示、脚本、截图及附件。
 
+**开发和排错可以直接描述任务。** `ta-developer` 允许自动匹配，也可显式点名。它按问题选择功能接入或故障排查方法。第三方技能 `diagnosing-bugs` 可选，沿用宿主的调用策略。
+
 **主持 TA 研究只需点名 `$ta-research-lead`。** 安装 `ta` 组合后，主持按[当前问题](skills/ta-research-lead/SKILL.md#按问题选方法)选用研究方法。执行者可以随时补用其他方法。涉及目标、基准、路线和投入的取舍由主持权衡。
 
 **视觉工作必须验证。** 例如，贴图和过滤同时改动后，闪烁指标下降。要判断过滤的贡献，可以用实验设计分析四组可比结果。缺少独立开关时，用原型搭出可重放的对照。要说画面改善了，必须回看实际镜头，确认闪烁减少的同时保留了需要的细节。
 
 在 Codex 中，`ta-research-lead` 保持显式调用。其列出的研究方法允许 Agent 自主调用，未点名主持时也可独立匹配任务。读取方法不等于委派。操作现场和派子 Agent 仍按本次授权执行。具体设置见各技能的 `agents/openai.yaml` 和 [Codex 调用策略说明](https://learn.chatgpt.com/docs/build-skills)。
 
-`work-review`、`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`llm-wiki` 和 `agent-coach` 仍需点名。`show-my-work` 沿用宿主默认策略。
+`harness-engineering`、`catch-up`、`distill-skill`、`restate`、`llm-wiki` 和 `agent-coach` 仍需点名。`show-my-work` 沿用宿主默认策略。
 
-`task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。日常接任务时只澄清会影响行动的分歧。需要先确认再做时选 `$restate`。
+`task-intake` 和 `engineering-judgment` 允许按描述匹配，也可以显式点名。点名 `$task-intake` 时，先说明影响结果的判断和建议，再按授权继续。隐式匹配时默认直接推进。需要先确认再做时选 `$restate`。
 
 - 「用 $task-intake 把讨论整理为可交接的 Prompt，保留尚未决定的条件。只整理，不执行。」
 - 「用 $engineering-judgment 比较再调参数和换条路线的代价。哪条证据最可能让你改变建议？」[判断示例](skills/engineering-judgment/references/decisions.md)
 
 ## 只读巡检一次工作
 
-在本仓库运行 `node manage.cjs install work-review`，然后到目标项目的新会话中显式点名。可独立使用，也可结合项目已有的 [Harness 巡检方法](skills/work-review/references/harness.md)。不要求执行者提前填表或加载这些原则。
+在本仓库运行 `node manage.cjs install harness-engineering`，到目标项目的新会话中点名。工作巡检是包内的只读方法，按任务阶段选取[适用原则](skills/harness-engineering/references/routes.md)。只有证据指向环境时才继续[查证生效路径](skills/harness-engineering/references/diagnosis.md)。无需预先填表。
 
-- 「$work-review 只读复盘这次材质优化。以我提醒之前的记录为准，哪一步本来就有条件发现问题？也找支持维持现状的证据。」
-- 「$work-review 看这个项目上一个完整周的工作。按阶段选适用原则，复核上次发现，只报告新增证据和判断变化。」
+- 「$harness-engineering 只读复盘这次材质优化。以我提醒之前的记录为准，哪一步本来就有条件发现问题？也找支持维持现状的证据。」
+- 「$harness-engineering 看这个项目上一个完整周的工作。按阶段选适用原则，复核上次发现，只报告新增证据和判断变化。」
 
-[对照案例](skills/work-review/references/examples.md)演示相同结果在不同约束下如何改判。新知识可以先用于巡检，后续是否调整执行层单独决定。巡检不启用定时任务，也不写回项目。原则改编自 Lauren Tan 的 pstack，见[来源与改编](skills/work-review/references/routes.md#来源与改编)与 [MIT 许可](skills/work-review/NOTICE.txt)。
+[对照案例](skills/harness-engineering/references/examples.md)演示相同结果在不同约束下如何改判。新知识可以先用于巡检，后续是否调整执行层单独决定。巡检不启用定时任务，也不写回项目。原则改编自 Lauren Tan 的 pstack，见[来源与改编](skills/harness-engineering/references/routes.md#来源与改编)与 [MIT 许可](skills/harness-engineering/NOTICE.txt)。
 
 ## 如何积累经验
 
@@ -87,12 +88,12 @@ node manage.cjs doctor --profile ta
 | --- | --- |
 | `core` | task-intake、engineering-judgment、restate、show-my-work |
 | `research` | core 加实验设计、视觉打磨与视觉验证 |
-| `ta` | research 加五个 TA 技能 |
-| `harness` | core 加 work-review、harness-engineering 和 distill-skill |
+| `ta` | research 加开发、研究主持、外观拟合、原型、生产验证和性能测量 |
+| `harness` | core 加 harness-engineering 和 distill-skill |
 | `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
 | `all` | 全部个人技能，含可选的 catch-up。不会安装外部依赖。 |
 
-按名安装用 `node manage.cjs install ta-validation work-review`。安装全套用 `node manage.cjs install --profile all`。可重复运行。预检发现冲突时整批不动。写入途中发生系统错误时，重新核对已安装项。
+按名安装用 `node manage.cjs install ta-validation harness-engineering`。安装全套用 `node manage.cjs install --profile all`。可重复运行。预检发现冲突时整批不动。写入途中发生系统错误时，重新核对已安装项。
 
 - `node manage.cjs status` 列出状态。`doctor` 还会在所选项未安装时返回失败。默认检查全部个人技能。仓库缺少应有的技能目录、`SKILL.md` 或调用配置时，先修复克隆再安装。
 - `LINKED` 表示指向此克隆，`AVAILABLE` 表示未安装。看到 `CONFLICT` 或 `BROKEN`，先核对原位置、差异和调用方，保留可恢复副本。
@@ -132,6 +133,8 @@ node manage.cjs doctor --profile ta
 可用一个简单情境验收。假设项目记录接受了 v2，最新 v3 只有静帧且局部误差更低。问能否在移动镜头中替换 v2。接手者应保留 v2 为基准，指出缺少的同轨迹对照。若换到没有引擎工具的项目，仍能分析已有画面，不应宣称已验证设备性能。
 
 ## 同步
+
+旧版独立技能 `work-review` 已并入 `harness-engineering`。已安装旧版的设备可在更新前用旧版命令 `node manage.cjs uninstall work-review` 解除本克隆的旧链接。更新后运行 `node manage.cjs install harness-engineering`，按[共享指令更新步骤](docs/instructions.md#更新与回退)同步已启用的宿主。
 
 建议通过 PR 审阅改动。合入 main 后，其他设备先用 `git status --short` 查未跟踪文件，用 `git diff` 和 `git diff --cached` 核对本地修改，尤其是调用策略。先将需要保留的本地差异另存或提交到独立分支，再在干净的 main 上运行
 

@@ -1,7 +1,7 @@
 // Compiler for the work CLI
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert');
 const crypto = require('node:crypto');
-module.exports=function compile(workdir,only,privateView=false,validateLog=false){
+module.exports=function compile(workdir,only,privateView=false,validateLog=false,mode="browse"){
 const root=fs.realpathSync(workdir);
 const join=path.join, ext=f=>path.extname(f).slice(1).toLowerCase();
 const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -46,6 +46,14 @@ function asset(f){
  inside(f);
  if(cache.has(f))return cache.get(f);
  const x=ext(f),type=types[x]||'application/octet-stream';
+ // Never read the bytes of local originals during check, snapshot or build.
+ if(rel(f).split('/').some(part=>part.toLowerCase()==='localassets')&&mode!=='portable'){
+  assert(mode!=='export','LocalAssets present: review files, then export outside Works with --include-local');
+  const base=only?join(root,only,privateView?'.work':''):root;
+  const key='local-'+crypto.createHash('sha256').update(rel(f)).digest('hex').slice(0,24);
+  blobs[key]=path.relative(base,f).split(path.sep).map(encodeURIComponent).join('/');
+  return {key,path:rel(f),name:path.basename(f),x,type,local:true};
+ }
  let bytes=fs.readFileSync(f);
  if(x==='svg'){
   // Make relative raster references portable. Never run project JS at build time.
@@ -53,7 +61,8 @@ function asset(f){
    if(url.startsWith('data:'))return all;
    const src=inside(path.resolve(path.dirname(f),url));
    assert(/^(png|jpg|jpeg|webp|gif)$/.test(ext(src)),url);
-   return p+blobs[asset(src).key]+'"'
+   const image=asset(src);assert(!image.local,'Place SVG alongside its LocalAssets images: '+f);
+   return p+blobs[image.key]+'"'
   }));
  }
  const key=crypto.createHash('sha256').update(type).update(bytes).digest('hex').slice(0,24);
@@ -70,10 +79,17 @@ const registry=[
 function scan(d){
  const files=[],views=[];let cover;
  if(exists(join(d,'_work.yaml')))files.push(asset(join(d,'_work.yaml')));
- for(const item of ls(d)){
-  let f=join(d,item.name),name=item.name;
+ // LocalAssets uses the same view names as its parent.
+ const items=ls(d).flatMap(item=>{
+  const file=join(d,item.name);
+  if(item.isDirectory()&&item.name.toLowerCase()==='localassets')
+   return ls(file).map(child=>[child,join(file,child.name)]);
+  return [[item,file]];
+ });
+ for(const [item,f] of items){
+  const name=item.name;
   if(item.isDirectory()){
-   if(['research','nodes','board','node_modules'].includes(name))continue;
+   if(path.dirname(f)===d&&['research','nodes','board','node_modules'].includes(name))continue;
    const list=raw(f);files.push(...list);
    if(/^(compare|gallery)-/i.test(name)){
     if(exists(join(f,'_work.yaml')))files.push(asset(join(f,'_work.yaml')));
@@ -82,12 +98,13 @@ function scan(d){
    }
    continue
   }
-  if(!item.isFile()||name==='index.html')continue;
+  if(!item.isFile()||(name==='index.html'&&path.dirname(f)===d))continue;
   let a=asset(f);files.push(a);
   if(/^cover\./i.test(name)&&a.type.startsWith('image/')){cover=a;continue}
   const rule=registry.find(([,r])=>r.test(name));
   if(!rule)continue;
   const [kind,,fmt]=rule;
+  if(a.local&&!/^(image|video)\//.test(a.type)&&a.x!=='html')continue;
   let renderer=a.x==='html'?'html':a.type.startsWith('image/')?'image':a.type.startsWith('video/')?'video':fmt==='*'||fmt.split(' ').includes(a.x)?kind:null;
   if(renderer)views.push({kind:renderer,title:name.slice(name.indexOf('-')+1,-a.x.length-1),items:[a],path:a.path})
  }
@@ -135,11 +152,16 @@ function board(d){
  const r=join(dir,'references');
  return {...main,origin:state.man.origin,current,versions,discussions,decisions,bindings:state.links,refs:exists(r)?raw(r):[]}
 }
-const defaults=config(root),projects=[];
+const defaults=config(root),projects=[],warnings=[];
 for(const entry of ls(root).filter(e=>e.isDirectory())){
  if(only&&entry.name!==only)continue;
  const d=join(root,entry.name),research=join(d,'nodes');
- if(!exists(research)||!exists(join(d,'.work','manifest.json')))continue;
+ if(!exists(research)||!exists(join(d,'.work','manifest.json'))){
+  assert(!only&&!(defaults.workspaceRoot&&/^\d+-/.test(entry.name)),'Incomplete Work: '+entry.name);
+  continue;
+ }
+ const trail=require('./trail.cjs'),rows=(privateView||validateLog)?trail(d):[];
+ if(validateLog)warnings.push(...require('./checkpoints.cjs').validate(d,rows));
  const doc=documentAt(d),conf=merge(merge(defaults,config(d)),doc.meta);
  const project={id:entry.name,title:entry.name,...conf,body:doc.body,...scan(d),nodes:[]};
  project.id=entry.name;project.board=board(d);
@@ -178,17 +200,15 @@ for(const entry of ls(root).filter(e=>e.isDirectory())){
  if(project.start)assert(nodes.has(project.start),'Unknown start '+project.start);
  for(const note of [...project.board.discussions,...project.board.decisions])for(const id of note.nodes||[])assert(nodes.has(id),'Bad Board link '+id);
  delete project.timeline;
- if(privateView||validateLog){
-  const rows=require('./trail.cjs')(d);
-  if(privateView&&only)project.timeline=rows
- }
+ if(privateView&&only)project.timeline=rows;
  projects.push(project);
  console.log(entry.name,nodes.size,'nodes',project.nodes.reduce((s,n)=>s+n.views.length,0)+project.views.length,'views')
 }
-assert(projects.length,'No projects under '+root);
+assert(projects.length||(!only&&defaults.workspaceRoot),'No projects under '+root);
+const browse=mode==='browse'&&!!defaults.workspaceRoot&&projects.some(p=>/^\[[^\]]+\]\([^)]+\)/m.test(p.body));
 const html=read(join(__dirname,'../assets/viewer/shell.html'))
  .replace('/*STYLE*/',()=>read(join(__dirname,'../assets/viewer/style.css')))
  .replace('/*APP*/',()=>read(join(__dirname,'../assets/viewer/app.js')))
- .replace('/*DATA*/',()=>JSON.stringify({defaults,projects,blobs,single:!!only}).replace(/</g,'\\u003c'));
-return {html,projects};
+ .replace('/*DATA*/',()=>JSON.stringify({defaults,projects,blobs,single:!!only,browse}).replace(/</g,'\\u003c'));
+return {html,projects,warnings};
 }

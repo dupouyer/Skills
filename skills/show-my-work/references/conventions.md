@@ -14,7 +14,9 @@
 | board/discussions/、board/decisions/ | 按需保存讨论和结论 |
 | nodes/ID/index.md | 指定节点的判断及证据链接 |
 | assets/、tools/、benchmarks/ | 共享资产、专用工具及评测资料 |
+| LocalAssets/、nodes/ID/LocalAssets/ | 本机大文件和失败样本，跟随所属 Work 或节点，不入 Git |
 | .work/ | 自动维护的 manifest.json、bindings.json 与 history/ |
+| .work/checkpoints/ | 仅供本机恢复的验收记录和压缩源码，按内容去重，不随网页导出 |
 | index.html | 自动生成的独立入口 |
 
 文档支持基础 Markdown 子集。首个一级标题作标题。示例图片语法为 `![取景](references/view.png)`，单独成行。连续图片并排显示。末尾的「## 验收标准」普通列表可自动折叠。写作无须指定版本或条目编号。节点自动绑定整版，工具不推断语义级关联。历史冻结正文，参考图另存新文件名即可保留旧版引用。
@@ -46,4 +48,6 @@ nodes: ["01", "02"]
 | report-名称.md | 追加到报告 |
 | data-名称.json、code-名称.js | 文件查看或下载 |
 
-其他普通文件仍可下载。自定义 HTML 在沙箱中运行，内嵌脚本和资源。只构建可信内容。网页内嵌可浏览文件和原始数据，勿把凭据或无关私有文件放进 Work。项目的工作树、.work 和导出件均与 Skill 仓库分开。
+`LocalAssets/` 下同样识别封面、图片、视频、HTML、对照和画廊。按相对路径加载，复开时保留目录结构。图表、报告、代码等轻量文本直接放在 Work 或节点下，放入 LocalAssets 的文本仅供下载。每份原件保留一处，缓存放在 `.cache/`。
+
+其他普通文件仍可下载。自定义 HTML 在沙箱中运行，内嵌脚本和资源。只构建可信内容。除按路径读取的 LocalAssets 外，网页会内嵌可浏览文件和原始数据，勿把凭据或无关私有文件放进 Work。项目的工作树、.work 和导出件均与 Skill 仓库分开。

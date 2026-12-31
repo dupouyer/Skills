@@ -7,9 +7,9 @@
 | 上游 | 本仓库改编范围 | 随包声明 |
 | --- | --- | --- |
 | Matt Pocock [prototype](https://github.com/mattpocock/skills/tree/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777/skills/engineering/prototype) | ta-prototype 按视觉分歧选择观察环境 | [MIT](../skills/ta-prototype/NOTICE.txt) |
-| Matt Pocock [code-review](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/code-review) | work-review 案例区分项目标准与实际需求 | [MIT](../skills/work-review/NOTICE-matt.txt) |
+| Matt Pocock [code-review](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/code-review) | harness-engineering 的巡检案例区分项目标准与实际需求 | [MIT](../skills/harness-engineering/NOTICE-matt.txt) |
 | Lauren Tan [pstack](https://github.com/cursor/plugins/tree/b87eb865a58305cf57ce461ee02dec56ce4166bd/pstack/skills) | architect、blast-radius 的反例用于研发判断。benchmark-checklist 用于度量和顺序效应。interrogate 用于复核证据。ketchup 改编为 catch-up。show-me-your-work 启发决策记录。 | [MIT](../skills/engineering-judgment/NOTICE.txt)，相关技能各带一份 |
-| Lauren Tan [原则库](https://github.com/cursor/plugins/tree/ac52f05bf9c7b9f52c27d0955ce3b79f4ca5cd97/pstack/skills) | [24 条只读巡检原则及逐项来源](../skills/work-review/references/routes.md) | [MIT](../skills/work-review/NOTICE.txt) |
+| Lauren Tan [原则库](https://github.com/cursor/plugins/tree/ac52f05bf9c7b9f52c27d0955ce3b79f4ca5cd97/pstack/skills) | [24 条只读巡检原则及逐项来源](../skills/harness-engineering/references/routes.md) | [MIT](../skills/harness-engineering/NOTICE.txt) |
 
 原始插件的自动分工、工单操作和发布流程不随这些改编启用。单独分发时保留技能目录内的全部许可与来源文件。
 

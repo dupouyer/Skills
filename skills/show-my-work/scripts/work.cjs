@@ -3,12 +3,16 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function projectRoot(){
  if(process.env.FIELDWORK_ROOT)return path.resolve(process.env.FIELDWORK_ROOT);
  const start=process.cwd();
+ let nearest;
  for(let d=start;;d=path.dirname(d)){
   const here=path.join(d,'Works');
-  if(fs.existsSync(here)&&fs.statSync(here).isDirectory())return here;
+  if(!nearest&&fs.existsSync(here)&&fs.statSync(here).isDirectory())nearest=here;
+  const config=path.join(here,'_work.yaml');
+  if(fs.existsSync(path.join(d,'.git'))&&fs.existsSync(config)&&
+     /^workspaceRoot: true\s*$/m.test(fs.readFileSync(config,'utf8')))return here;
   if(fs.existsSync(path.join(d,'.git'))||d===path.dirname(d))break;
  }
- return path.join(start,'Works')
+ return nearest||path.join(start,'Works')
 }
 const root=projectRoot(),skill=path.resolve(__dirname,'..');
 function outsideSkill(p){
@@ -19,7 +23,7 @@ function outsideSkill(p){
 outsideSkill(root);
 const j=path.join;
 const [cmd,a,b,...rest]=process.argv.slice(2);
-function safe(s){assert(s&&/^[\w-]+$/.test(s)&&s!=='index','Use a simple slug or Work ID');return s}
+function safe(s){assert(s&&/^[\p{L}\p{N}_-]+$/u.test(s)&&s!=='index','Use a simple slug or Work ID');return s}
 function put(f,s){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s,{flag:'wx'})}
 function emit(f,s){
  outsideSkill(f);assert(/\.html?$/i.test(f),'Use an HTML output filename');
@@ -46,23 +50,44 @@ function init(kind,slug,title){
  V.init(dir);
  console.log('INIT',id,kind)
 }
-const V=require('./history.cjs');
+const V=require('./history.cjs'),C=require('./checkpoints.cjs');
+function checked(id=null,privateView=false,mode='browse'){
+ const result=compile(root,id,privateView,true,mode);
+ for(const warning of result.warnings)console.log('WARN',warning);
+ return result
+}
 function run(){
+ if(['accept','checkpoints','restore'].includes(cmd)){
+  const dir=work(a);
+  assert(fs.lstatSync(j(dir,'.work')).isDirectory(),'Invalid .work directory');
+  if(cmd==='checkpoints')return C.list(dir);
+  if(cmd==='restore'&&!rest.includes('--apply'))return C.restore(dir,b,rest);
+  return V.locked(dir,()=>{
+   if(cmd==='restore')return C.restore(dir,b,rest);
+   // An acceptance reads only evidence and selected sources, without compiling a gallery.
+   V.load(dir);
+   for(const warning of C.validate(dir))console.log('WARN',warning);
+   return C.accept(dir,[b,...rest].filter(Boolean))
+  })
+ }
  if(['log','timeline','preview'].includes(cmd)){
   const dir=work(a),trail=require('./trail.cjs');
   assert(fs.lstatSync(j(dir,'.work')).isDirectory(),'Invalid .work directory');
   if(cmd==='log')return V.locked(dir,()=>{
+   if(b==='start')C.status(dir);
    const rows=trail(dir,[b,...rest]);console.log('LOG #'+rows.length)
   });
   if(cmd==='timeline')return trail(dir).forEach(({cells},i)=>console.log('#'+(i+1),cells.join('\t')));
-  return emit(j(dir,'.work','private.html'),compile(root,a,true).html)
+  return emit(j(dir,'.work','private.html'),checked(a,true).html)
  }
  if(cmd==='root')return console.log(root);
  if(cmd==='init')return init(a,b,rest.join(' '));
  if(cmd==='list')return console.log(list().join('\n'));
  if(cmd==='status'){
   for(const name of a?[a]:list()){
-   const s=V.load(work(name));
+   const dir=work(name);
+   C.status(dir);
+   const s=V.load(dir);
    console.log(name,'current:',s.man.current||'-',s.dirty?'(pending)':'(clean)');
    for(const v of s.versions)console.log(' ',v.id,v.hash.slice(0,12),'<-',Object.keys(s.links).filter(id=>s.links[id].version===v.id).sort().join(', ')||'-')
   }return
@@ -84,15 +109,29 @@ function run(){
   })
  }
 
- if(cmd==='check'){compile(root,null,false,true);console.log('PASS');return}
+ if(cmd==='check'){
+  if(a)work(a);
+  const {warnings}=checked(a||null);
+  console.log(warnings.length?'PASS with warnings':'PASS');return
+ }
  if(cmd==='export'){
-  const dir=work(a),html=compile(root,a).html;emit(b?path.resolve(b):j(dir,'index.html'),html);return
+  const dir=work(a),include=rest.length===1&&rest[0]==='--include-local';
+  assert(!rest.length||include,'Usage: export ID file.html [--include-local]');
+  const output=b?path.resolve(b):j(dir,'index.html');
+  if(include){
+   const relative=path.relative(root,output);
+   assert(relative.startsWith('..'+path.sep)||path.isAbsolute(relative),'Export local assets outside Works');
+  }
+  emit(output,checked(a,false,include?'portable':'export').html);return
  }
  if(cmd==='build'){
-  const all=compile(root);
+  // Validate all Works before replacing even the first generated page.
+  const all=checked();
   const singles=all.projects.map(p=>[j(work(p.id),'index.html'),compile(root,p.id).html]);
+  // Large galleries take time. Catch removals during compilation before any page changes.
+  for(const p of all.projects)C.validate(work(p.id));
   for(const [f,s] of singles)emit(f,s);emit(j(root,'index.html'),all.html);return
  }
- console.log('work timeline ID | log ID PHASE DECISION WHY EVIDENCE RESULT | preview ID | root | init <research|feature|bugfix|general> <slug> [title] | list | status [id] | snapshot <id> [message] | node <work-id> <parent|-> <title> | check | build | export <work-id> [output.html]');if(cmd&&cmd!=='--help'&&cmd!=='help')process.exitCode=1
+ console.log('work timeline ID | log ID PHASE DECISION WHY EVIDENCE RESULT | preview ID | root | init <research|feature|bugfix|general> <slug> [title] | list | status [id] | accept ID node:ID|FILE ... | checkpoints ID | restore ID VERSION [FILE ...] [--apply [--replace]] | snapshot <id> [message] | node <work-id> <parent|-> <title> | check [id] | build | export <work-id> [output.html] [--include-local]');if(cmd&&cmd!=='--help'&&cmd!=='help')process.exitCode=1
 }
 try{run()}catch(e){console.error(e.message);process.exitCode=1}

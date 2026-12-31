@@ -9,6 +9,11 @@ function run(args,error){
 const load=n=>JSON.parse(fs.readFileSync(f('.work',n+'.json'),'utf8'));
 const versions=()=>load('manifest').versions;
 try{
+ fs.writeFileSync(path.join(root,'_work.yaml'),'workspaceRoot: true\n');
+ run(['build']);run(['check']);
+ fs.mkdirSync(path.join(root,'001-partial'));
+ run(['check'],/Incomplete Work/);
+ fs.rmdirSync(path.join(root,'001-partial'));
  run(['init','bugfix','check','切换目标']);
  const guides=['AGENTS.md','GLOSSARY.md'];
  for(const name of guides){
@@ -58,7 +63,7 @@ try{
  assert.equal(fs.readFileSync(log,'utf8'),first);
  const saved=tree();assert.match(run(['timeline',id]),/#1 .*PRIVATE_MARK/);assert.deepEqual(tree(),saved);
  run(['log',id,'start','继续检查','上次仅收到','session-b','待验证']);
- run(['log',id,'correct','更正 #1','验证失败','node:02 report.md','未生效']);
+ run(['log',id,'correct','更正 #1','验证失败','node:02 index.md','未生效']);
  assert(fs.readFileSync(log,'utf8').startsWith(first));
  assert.match(run(['timeline',id]),/#3 .*更正 #1/);
  run(['check']);run(['preview',id]);run(['build']);run(['export',id,path.join(root,'only.html')]);
@@ -70,8 +75,82 @@ try{
  }
  assert.equal(fs.readFileSync(path.join(root,'only.html'),'utf8'),out);
  console.log('PASS: legacy read-only, append, resume, correction, node links, private preview and export');
+ // A verified page may disappear after delivery. Old rows must stay readable.
+ const evidenceLog=fs.readFileSync(log,'utf8');
+ const pagePath=f('nodes','02','demo.html');
+ fs.writeFileSync(pagePath,'<!doctype html>');
+ run(['log',id,'verify','proof','old','node:02 nodes/02/demo.html#view nodes/02/index.md','ok']);
+ run(['check',id]);
+ fs.unlinkSync(pagePath);
+ const missing=tree();
+ run(['check',id],/001-check #4.*Missing evidence.*nodes\/02\/demo\.html/);
+ run(['check'],/Missing evidence/);
+ assert.deepEqual(tree(),missing);
+ assert.match(run(['timeline',id]),/#4 .*demo\.html/);
+ run(['log',id,'correct','move','renamed','replaces:nodes/02/demo.html nodes/02/new.html','see new page']);
+ run(['check',id],/#5.*Missing evidence.*new\.html/);
+ fs.writeFileSync(f('nodes','02','new.html'),'page');
+ assert.match(run(['check',id]),/WARN.*#4.*Replaced.*demo\.html/);
+ run(['log',id,'verify','proof','reuse','nodes/02/demo.html','check again']);
+ run(['check',id],/#6.*Missing evidence.*demo\.html/);
+ fs.writeFileSync(pagePath,'page');
+ fs.writeFileSync(f('sheet A#.csv'),'value');
+ run(['log',id,'verify','local','offline','./sheet%20A%23.csv LocalAssets/photo.png https://invalid.example/free node:01','local']);
+ assert.match(run(['check',id]),/WARN.*#7.*LocalAssets.*photo\.png/);
+ const valid=fs.readFileSync(log,'utf8');
+ for(const bad of ['nodes/../outside.md','./%2e%2e/outside.md','./C:/x','./broken%xy']){
+  run(['log',id,'verify','bad','outside',bad,'unsafe path'],/Invalid evidence path/);
+ }
+ run(['log',id,'correct','bad','typo','replaces:./wrong.html index.md','unknown'],/Invalid replacement/);
+ assert.equal(fs.readFileSync(log,'utf8'),valid);
+ run(['log',id,'verify','entry','must open','LocalAssets/demo.html','page']);
+ run(['check',id],/#8.*Missing evidence.*demo\.html/);
+ assert(fs.readFileSync(log,'utf8').startsWith(evidenceLog));
+ // Restore this temporary fixture for the independent export tests below.
+ fs.writeFileSync(log,evidenceLog);
+ console.log('PASS: missing evidence, append-only correction, local media, path boundaries');
+ // Local media must stay outside generated pages, including aggregate and private views.
+ fs.writeFileSync(f('index.md'),'当前成果\n\n[历史归档](../../archive/example/)\n[演示](nodes/02/demo.html#view?a=1&b=2) [查看记录](nodes/02/index.md) [无效](nodes/02/missing.html)\n');
+ run(['build']);run(['export',id,path.join(root,'only.html')]);
+ assert(fs.readFileSync(f('index.html'),'utf8').includes('"browse":true'));
+ assert(fs.readFileSync(path.join(root,'only.html'),'utf8').includes('"browse":false'));
+ const pair=f('nodes','01','LocalAssets','compare-测试');
+ fs.mkdirSync(pair,{recursive:true});fs.mkdirSync(f('LocalAssets'));
+ const bytes=Buffer.from('TEST_ORIGINAL_MEDIA_BYTES');
+ for(const name of ['a #.png','b.png'])fs.writeFileSync(path.join(pair,name),bytes);
+ fs.writeFileSync(f('LocalAssets','video-demo.mp4'),bytes);
+ run(['check',id]);run(['build']);run(['preview',id]);
+ const url='nodes/01/LocalAssets/compare-%E6%B5%8B%E8%AF%95/a%20%23.png';
+ for(const [file,prefix] of [[f('index.html'),''],[path.join(root,'index.html'),id+'/'],[privatePage,'../']]){
+  const body=fs.readFileSync(file,'utf8');
+  assert(body.includes('"'+prefix+url+'"')&&body.includes('"kind":"compare"'));
+  assert(body.includes('"'+prefix+'LocalAssets/video-demo.mp4"'));
+  assert(!body.includes(bytes.toString('base64')));
+  // Render the generated Board with the real viewer, including node links.
+  const screen={},noop=()=>{};
+  const DATA=JSON.parse(body.match(/<script>const DATA=([\s\S]*?);<\/script>/)[1]);
+  const viewer=fs.readFileSync(path.join(__dirname,'../assets/viewer/app.js'),'utf8');
+  require('node:vm').runInNewContext(viewer,{
+   DATA,location:{hash:'#'+id+'/board/',pathname:file},
+   window:{addEventListener:noop,scrollTo:noop},
+   document:{getElementById:key=>key==='screen'?screen:{},querySelector:()=>({}),currentScript:{},addEventListener:noop}
+  });
+  assert(screen.innerHTML.includes('href="'+prefix+'nodes/02/demo.html#view?a=1&amp;b=2"'));
+  assert(screen.innerHTML.includes('data-node="02">查看记录'));
+  assert(!screen.innerHTML.includes('href="'+prefix+'nodes/02/missing.html"'));
+ }
+ run(['export',id,path.join(root,'only.html')],/LocalAssets present/);
+ run(['export',id,path.join(root,'only.html'),'--include-local'],/outside Works/);
+ const dest=path.join(os.tmpdir(),path.basename(root)+'-portable.html');
+ try{
+  run(['export',id,dest,'--include-local']);
+  const page=fs.readFileSync(dest,'utf8');
+  assert(page.includes(bytes.toString('base64'))&&!page.includes('PRIVATE_MARK'));
+ }finally{fs.rmSync(dest,{force:true})}
+ console.log('PASS: linked local media, relative paths, explicit portable export');
  const n=f('nodes','02','index.md'),doc=fs.readFileSync(n,'utf8');
  assert(!doc.includes('brief:'));fs.writeFileSync(n,doc.replace('["01"]','["03"]'));run(['check'],/Cycle/);fs.writeFileSync(n,doc);
  fs.writeFileSync(v1,b);run(['check'],/Snapshot changed/);
  console.log('PASS: snapshots, unchanged content, historical binding, invalid parent, cycle, isolated export, snapshot integrity')
 }finally{fs.rmSync(root,{recursive:true,force:true})}
+require('./verify-checkpoints.cjs');

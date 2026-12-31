@@ -75,8 +75,11 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   cli(['install', '--profile', 'ta']);
   cli(['doctor', '--profile', 'research']);
   assert.match(cli(['status', '--profile', 'research']), /LINKED .*visual-verification/);
-  assert.equal(fs.existsSync(path.join(root, 'work-review')), false);
+  assert.equal(fs.existsSync(path.join(root, 'harness-engineering')), false);
   cli(['install', '--profile', 'harness']);
+  cli(['doctor', '--profile', 'harness']);
+  assert.ok(fs.existsSync(path.join(root, 'harness-engineering', 'references', 'work-review.md')));
+  assert.equal(fs.lstatSync(path.join(root, 'work-review'), { throwIfNoEntry: false }), undefined);
   cli(['install', '--profile', 'knowledge']);
   cli(['doctor', '--profile', 'knowledge']);
   cli(['install', '--profile', 'all']);
@@ -93,6 +96,30 @@ test('fresh install, overlapping profiles, idempotence, and link-only rollback',
   assert.ok(fs.existsSync(path.join(src, 'ta-validation', 'SKILL.md')));
   cli(['doctor', '--profile', 'core']);
   cli(['uninstall', '--profile', 'all']);
+  assert.deepEqual(fs.readdirSync(root), []);
+});
+
+test('work review is an internal route of the standalone harness skill', t => {
+  const { root, cli } = workspace(t);
+  const name = 'harness-engineering';
+  cli(['install', name]);
+  assert.deepEqual(fs.readdirSync(root), [name]);
+  assert(!dirs.includes('work-review'));
+  const pkg = path.join(root, name);
+  const entry = read(path.join(pkg, 'SKILL.md'));
+  const design = entry.indexOf('## 先理解设计意图');
+  assert(design > 0 && design < entry.indexOf('(references/work-review.md)'));
+  assert.match(read(path.join(pkg, 'agents', 'openai.yaml')), /allow_implicit_invocation: false/);
+  const ref = f => read(path.join(pkg, 'references', f + '.md'));
+  assert.match(ref('work-review'), /只读/);
+  const routes = ref('routes');
+  const ids = ['core', 'architecture', 'verification', 'practice']
+    .flatMap(f => [...ref(f).matchAll(/^## (R\d{2})$/gm)].map(m => m[1]));
+  assert.deepEqual(ids, Array.from({length: 24}, (_, i) => 'R' + String(i+1).padStart(2, '0')));
+  for (const id of ids) assert(routes.includes('.md#' + id.toLowerCase() + ')'), id);
+  const shared = read(path.join(repo, 'config', 'AGENTS.md'));
+  assert(shared.includes(name) && !shared.includes('`work-review`'));
+  cli(['uninstall', name]);
   assert.deepEqual(fs.readdirSync(root), []);
 });
 
@@ -119,6 +146,26 @@ test('TA lead stays explicit and its methods are available to each other', t => 
   }
 });
 
+test('TA developer works alone and ships with TA without installing third-party skills', t => {
+  const { cli, root } = workspace(t);
+  const name = 'ta-developer';
+  cli(['install', name]);
+  assert.deepEqual(fs.readdirSync(root), [name]);
+  const folder = path.join(root, name);
+  const entry = read(path.join(folder, 'SKILL.md'));
+  assert.doesNotMatch(entry, /^disable-model-invocation:\s*true/m);
+  assert.match(read(path.join(folder, 'agents', 'openai.yaml')), /^  allow_implicit_invocation: true$/m);
+  for (const mode of ['feature', 'debugging']) {
+    const rel = 'references/' + mode + '.md';
+    assert.ok(entry.includes('](' + rel + ')'));
+    assert.ok(read(path.join(folder, rel)).trim());
+  }
+  cli(['uninstall', name]);
+  cli(['install', '--profile', 'ta']);
+  cli(['doctor', name]);
+  assert.equal(fs.existsSync(path.join(root, 'diagnosing-bugs')), false);
+});
+
 test('knowledge profile stays explicit, standalone, and separate from user data', t => {
   const { home, root, cli } = workspace(t);
   cli(['install', 'agent-coach']);
@@ -138,11 +185,12 @@ test('knowledge profile stays explicit, standalone, and separate from user data'
 test('full checks and installs report missing packages, entry points and policies before linking', t => {
   const { home, root, cli } = workspace(t);
   for (const [i, missing] of ['catch-up', 'ta-validation/SKILL.md', 'ta-prototype/agents/openai.yaml',
+    'ta-developer/references/feature.md', 'ta-developer/references/debugging.md',
     'visual-verification/references/observation-methods.md',
     'visual-verification/references/evaluator-construction.md',
     'visual-verification/references/evaluation-validity.md',
     'visual-verification/references/challenger.md',
-    'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {
+    'harness-engineering/references/work-review.md', 'agent-coach', 'agent-coach/references/replay.md', 'llm-wiki/scripts/wiki.py', 'llm-wiki/templates/domain.md'].entries()) {
     const copy = path.join(home, 'incomplete-' + i);
     fs.mkdirSync(copy);
     fs.copyFileSync(path.join(repo, 'manage.cjs'), path.join(copy, 'manage.cjs'));
@@ -236,7 +284,7 @@ test('config is opt-in, read-only checks, idempotent install, updates and rollba
   assert.match(config(['install']), /INSTALLED/);
   const initial = read(file);
   assert.ok(initial.includes(original));
-  assert.match(config(['doctor']), /OPTIONAL missing: work-review/);
+  assert.match(config(['doctor']), /OPTIONAL missing: harness-engineering/);
   assert.match(config(['install']), /CURRENT/);
   assert.equal(fs.readdirSync(backups).length, 1);
   const local = '私有内容\r\n  keep  ';

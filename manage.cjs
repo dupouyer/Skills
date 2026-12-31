@@ -17,8 +17,8 @@ const research = [...core, 'model-driven-experiment-design', 'visual-refinement'
 const profiles = {
   core, research,
   knowledge: ['llm-wiki', 'agent-coach'],
-  ta: [...research, 'ta-research-lead', 'ta-appearance-fitting', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
-  harness: [...core, 'work-review', 'harness-engineering', 'distill-skill']
+  ta: [...research, 'ta-developer', 'ta-research-lead', 'ta-appearance-fitting', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
+  harness: [...core, 'harness-engineering', 'distill-skill']
 };
 const required = new Set([...Object.values(profiles).flat(), 'catch-up']);
 
@@ -35,7 +35,13 @@ function checkSource(name) {
   if (!stat(dir)?.isDirectory()) throw Error('Missing or redirected skill directory: ' + name);
   if (!stat(path.join(dir, 'SKILL.md'))?.isFile()) throw Error('Missing skill entry: ' + name + '/SKILL.md');
   const resources = {
+    'ta-developer': ['references/feature.md', 'references/debugging.md'],
     'ta-appearance-fitting': ['references/choices.md'],
+    'harness-engineering': [
+      'references/work-review.md', 'references/routes.md', 'references/core.md', 'references/architecture.md',
+      'references/verification.md', 'references/practice.md', 'references/examples.md',
+      'references/diagnosis.md', 'references/evaluate.md', 'NOTICE.txt', 'NOTICE-matt.txt'
+    ],
     'visual-verification': [
       'references/observation-methods.md', 'references/evaluator-construction.md',
       'references/evaluation-validity.md', 'references/challenger.md'
