@@ -17,7 +17,7 @@ const research = [...core, 'model-driven-experiment-design', 'visual-refinement'
 const profiles = {
   core, research,
   knowledge: ['llm-wiki', 'agent-coach'],
-  ta: [...research, 'ta-developer', 'ta-research-lead', 'ta-appearance-fitting', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
+  ta: [...research, 'ta-developer', 'ta-research-lead', 'ta-3a-material', 'ta-appearance-fitting', 'ta-prototype', 'ta-validation', 'ta-benchmark'],
   harness: [...core, 'harness-engineering', 'distill-skill']
 };
 const required = new Set([...Object.values(profiles).flat(), 'catch-up']);

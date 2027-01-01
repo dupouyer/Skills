@@ -10,6 +10,7 @@
 | --- | --- |
 | [ta-developer](skills/ta-developer/SKILL.md) | 在现有工程接入功能、排查故障、重构或优化，验证实际效果和旧行为。 |
 | [ta-research-lead](skills/ta-research-lead/SKILL.md) | 技术美术研究入口。按问题自主选用方法，权衡方案，判断何时交审。 |
+| [ta-3a-material](skills/ta-3a-material/SKILL.md) | 点名使用。让材质与渲染研究以 3A 游戏商业化落地为目标。 |
 | [ta-appearance-fitting](skills/ta-appearance-fitting/SKILL.md) | 从高质量参考中选择值得拟合的外观变化，判断哪些机制需要保留。 |
 | [ta-prototype](skills/ta-prototype/SKILL.md) | 需要能观察或操作的样品，判断怎样搭建、哪些行为必须保留。 |
 | [ta-validation](skills/ta-validation/SKILL.md) | 生产验证。确认目标工程实际用了哪些资源和执行路径，查明改动在哪一步失效。 |
@@ -88,7 +89,7 @@ node manage.cjs doctor --profile ta
 | --- | --- |
 | `core` | task-intake、engineering-judgment、restate、show-my-work |
 | `research` | core 加实验设计、视觉打磨与视觉验证 |
-| `ta` | research 加开发、研究主持、外观拟合、原型、生产验证和性能测量 |
+| `ta` | research 加开发、研究主持、3A 材质研究目标、外观拟合、原型、生产验证和性能测量 |
 | `harness` | core 加 harness-engineering 和 distill-skill |
 | `knowledge` | llm-wiki 和 agent-coach，可分别使用 |
 | `all` | 全部个人技能，含可选的 catch-up。不会安装外部依赖。 |

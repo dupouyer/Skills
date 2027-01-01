@@ -1,0 +1,6 @@
+interface:
+  display_name: "TA-3A-material"
+  short_description: "为材质与渲染研究设定高品质 3A 游戏的商业化落地目标"
+  default_prompt: "本次研究采用 $ta-3a-material 的目标与约束。"
+policy:
+  allow_implicit_invocation: false
